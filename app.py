@@ -24,7 +24,7 @@ st.set_page_config(
 # ==========================================
 # 🖼️ მთავარი გვერდის ნახატის ჩატვირთვა
 # ==========================================
-HERO_IMAGE_PATH = "IMG_20260305_191534~2.jpg"  # ჩააგდე სურათი ამ სახელით აპლიკაციის საქაღალდეში
+HERO_IMAGE_PATH = "IMG_20260305_191534~2.jpg"
 
 def get_base64_image(image_path):
     if os.path.exists(image_path):
@@ -37,7 +37,7 @@ def get_base64_image(image_path):
 # ==========================================
 def inject_custom_css():
     img_base64 = get_base64_image(HERO_IMAGE_PATH)
-    
+
     if img_base64:
         banner_css = f"""
         .hero-banner {{
@@ -73,7 +73,6 @@ def inject_custom_css():
             background-color: #FFFDF8;
             color: #1E293B;
         }}
-        /* ზედა ცარიელი სივრცის ოპტიმიზაცია, რომ ბანერი და სათაური იდეალურად ჩაჯდეს */
         .block-container {{
             padding-top: 2.3rem !important;
             padding-bottom: 2rem !important;
@@ -196,6 +195,15 @@ def inject_custom_css():
             border-radius: 12px;
             color: #78350F;
         }}
+        .psych-tool-box {{
+            background-color: #FFFFFF;
+            border: 1px dashed #CBD5E1;
+            border-left: 4px solid #0284C7;
+            padding: 0.95rem 1.15rem;
+            border-radius: 12px;
+            margin-top: 0.75rem;
+            color: #1E293B;
+        }}
         .daily-quote-box {{
             background: linear-gradient(135deg, #FFFDF5 0%, #FEF9C3 100%);
             border: 1px solid #FDE047;
@@ -228,64 +236,25 @@ inject_custom_css()
 # ==========================================
 class AgeBasedMissions:
     @staticmethod
-    def get_missions_for_age(age, lang="ქართული"):
-        if lang == "English":
-            if 6 <= age <= 9:
-                return [
-                    {"id": "m1", "title": "🏃 Morning Exercise", "desc": "Do 5 minutes of morning stretching."},
-                    {"id": "m2", "title": "💧 Drink Water", "desc": "Drink a full glass of water."},
-                    {"id": "m3", "title": "📚 Read a Page", "desc": "Read at least one page of a book."}
-                ]
-            elif 10 <= age <= 13:
-                return [
-                    {"id": "m1", "title": "🏋️ Active Workout", "desc": "Complete a 15-minute workout session."},
-                    {"id": "m2", "title": "🥗 Healthy Snack", "desc": "Eat a healthy meal or salad."},
-                    {"id": "m3", "title": "🧘 Mindfulness", "desc": "Take 2 minutes of silent breathing."}
-                ]
-            else:
-                return [
-                    {"id": "m1", "title": "🎯 Daily Focus", "desc": "Define your main goal for the day."},
-                    {"id": "m2", "title": "🚴 Physical Activity", "desc": "Cardio or gym session for 30+ minutes."},
-                    {"id": "m3", "title": "🧠 Self-Reflection", "desc": "Observe your thoughts and write a short note."}
-                ]
-        elif lang == "Русский":
-            if 6 <= age <= 9:
-                return [
-                    {"id": "m1", "title": "🏃 Утренняя зарядка", "desc": "Сделайте 5 минут разминки."},
-                    {"id": "m2", "title": "💧 Выпить воды", "desc": "Выпейте стакан чистой воды."},
-                    {"id": "m3", "title": "📚 Почитать книгу", "desc": "Прочитайте хотя бы одну страницу."}
-                ]
-            elif 10 <= age <= 13:
-                return [
-                    {"id": "m1", "title": "🏋️ Активная тренировка", "desc": "15 минут физических упражнений."},
-                    {"id": "m2", "title": "🥗 Полезный перекус", "desc": "Съешьте что-то полезное."},
-                    {"id": "m3", "title": "🧘 Осознанность", "desc": "2 минуты дыхательной паузы."}
-                ]
-            else:
-                return [
-                    {"id": "m1", "title": "🎯 Фокус дня", "desc": "Определите главную цель на день."},
-                    {"id": "m2", "title": "🚴 Физическая активность", "desc": "Кардио или зал от 30 минут."},
-                    {"id": "m3", "title": "🧠 Самоанализ", "desc": "Проследите за своими мыслями."}
-                ]
-        else:  # ქართული
-            if 6 <= age <= 9:
-                return [
-                    {"id": "m1", "title": "🏃 დილის ვარჯიში", "desc": "გააკეთე 5 წუთიანი გაჭიმვა."},
-                    {"id": "m2", "title": "💧 წყლის დალევა", "desc": "დალიე ერთი ჭიქა სუფთა წყალი."},
-                    {"id": "m3", "title": "📚 წიგნის წაკითხვა", "desc": "წაიკითხე წიგნის ერთი გვერდი მაინც."}
-                ]
-            elif 10 <= age <= 13:
-                return [
-                    {"id": "m1", "title": "🏋️ აქტიური ვარჯიში", "desc": "შეასრულე 15 წუთიანი ფიზიკური აქტივობა."},
-                    {"id": "m2", "title": "🥗 ჯანსაღი კვება", "desc": "მიირთვი ჯანსაღი საჭმელი ან სალათი."},
-                    {"id": "m3", "title": "🧘 დამკვირვებლის პაუზა", "desc": "დაუთმე 2 წუთი სუნთქვას და სიმშვიდეს."}
-                ]
-            else:
-                return [
-                    {"id": "m1", "title": "🎯 დღის მთავარი მიზანი", "desc": "განსაზღვრე დღევანდელი პრიორიტეტი."},
-                    {"id": "m2", "title": "🚴 ფიზიკური აქტივობა / სპორტი", "desc": "კარდიო ან ზალი (30+ წუთი)."},
-                    {"id": "m3", "title": "🧠 შინაგანი დაკვირვება", "desc": "დააკვირდი შენს ფიქრებს და გააზრე მომენტი."}
-                ]
+    def get_missions_for_age(age):
+        if 6 <= age <= 9:
+            return [
+                {"id": "m1", "title": "🏃 დილის ვარჯიში", "desc": "გააკეთე 5 წუთიანი გაჭიმვა."},
+                {"id": "m2", "title": "💧 წყლის დალევა", "desc": "დალიე ერთი ჭიქა სუფთა წყალი."},
+                {"id": "m3", "title": "📚 წიგნის წაკითხვა", "desc": "წაიკითხე წიგნის ერთი გვერდი მაინც."}
+            ]
+        elif 10 <= age <= 13:
+            return [
+                {"id": "m1", "title": "🏋️ აქტიური ვარჯიში", "desc": "შეასრულე 15 წუთიანი ფიზიკური აქტივობა."},
+                {"id": "m2", "title": "🥗 ჯანსაღი კვება", "desc": "მიირთვი ჯანსაღი საჭმელი ან სალათი."},
+                {"id": "m3", "title": "🧘 დამკვირვებლის პაუზა", "desc": "დაუთმე 2 წუთი სუნთქვას და სიმშვიდეს."}
+            ]
+        else:
+            return [
+                {"id": "m1", "title": "🎯 დღის მთავარი მიზანი", "desc": "განსაზღვრე დღევანდელი პრიორიტეტი."},
+                {"id": "m2", "title": "🚴 ფიზიკური აქტივობა / სპორტი", "desc": "კარდიო ან დარბაზი (30+ წუთი)."},
+                {"id": "m3", "title": "🧠 შინაგანი დაკვირვება", "desc": "დააკვირდი შენს ფიქრებს და გააზრე მომენტი."}
+            ]
 
 # ==========================================
 # 📖 ზღაპრების ბაზა
@@ -474,227 +443,131 @@ FAIRY_TALES = {
 }
 
 # ==========================================
-# 2. ენების ლექსიკონი
+# ♟️ შინაგანი ჭადრაკის მდგომარეობები და ფსიქოლოგიური სვლები
 # ==========================================
-TRANSLATIONS = {
-    "ქართული": {
-        "title": "⭐ GameOfUs: Family Edition",
-        "subtitle": "თამაში ბავშვისთვის • მხარდაჭერა მშობლისთვის • ზრდა ორივესთვის",
-        "profile": "👤 პროფილი",
-        "enter_age": "შეიყვანე ასაკი:",
-        "group_label": "📌 ჯგუფი:",
-        "tab_child": "👦 გმირის სივრცე",
-        "tab_parent": "👨‍👩‍👧 მენტორის პანელი",
-        "tab_chess": "♟️ შინაგანი ჭადრაკი",
-        "hello_hero": "გამარჯობა, გმირო! 👋",
-        "stars_label": "ვარსკვლავები",
-        "level_label": "დონე",
-        "xp_label": "XP პროგრესი",
-        "energy_label": "⚡ შენი ენერგია:",
-        "energy_plus": "🔋 მომატება (+2)",
-        "energy_minus": "🪫 დავიღალე (-2)",
-        "mood_title": "💭 როგორ გრძნობ თავს დღეს?",
-        "mood_happy": "😃 მხიარული",
-        "mood_calm": "🧘 მშვიდი",
-        "mood_tired": "😴 დაღლილი",
-        "mood_sad": "😔 მოწყენილი",
-        "mood_angry": "😡 გაბრაზებული",
-        "mood_note_placeholder": "დაამატე პატარა ჩანაწერი შენს ემოციაზე (არასავალდებულო):",
-        "save_mood": "💾 ემოციის შენახვა",
-        "mood_saved": "ემოცია ჩაინიშნა და შეინახა თვის არქივში! 🌿",
-        "urge_title": "🌊 Urge Surfing — იმპულსის ტალღა",
-        "urge_button": "⏱️ ტალღის გადაგორება (10 წამიანი პაუზა)",
-        "urge_spinner": "ტალღა გადადის... ისუნთქე ღრმად... 🌬️",
-        "urge_success": "✅ ყოჩაღ! ტალღამ ჩაიარა!",
-        "missions_title": "📋 დღევანდელი მისიები",
-        "completed": "✅ შესრულებულია",
-        "do_mission": "შესრულება",
-        "rewards_title": "🎁 ჯილდოების მაღაზია",
-        "rewards_locked_msg": "🔒 ჯილდოების განაღდება შესაძლებელია პარასკევიდან კვირის ჩათვლით! ახლა დააგროვე ვარსკვლავები. ✨",
-        "claim_reward": "მიღება",
-        "locked_button": "🔒 ჩაკეტილია",
-        "reward_requested": "🎉 მოთხოვნა გაიგზავნა!",
-        "no_stars": "არ გყოფნის ვარსკვლავები!",
-        "pending_rewards": "⏳ შენი მომლოდინე ჯილდოები",
-        "preparing_reward": "მენტორი/მშობელი ამზადებს ამ ჯილდოს!",
-        "parent_panel": "👨‍👩‍👧 მშობლის / მენტორის პანელი",
-        "level_up": "🎉 გადავიდა მე-{} დონეზე!",
-        "bonus_stars": "⭐ ბონუს ვარსკვლავის გაჩუქება",
-        "bonus_added": "+{} ⭐ დაემატა!",
-        "requested_rewards_parent": "🎁 მოთხოვნილი ჯილდოები (შესასრულებელი)",
-        "no_pending_rewards": "🎉 მომლოდინე ჯილდოები არ არის.",
-        "mark_done": "✅ შესრულდა",
-        "cant_do": "⚠️ ვერ ვასრულებ",
-        "mood_history": "📜 ემოციების და პროგრესის სრული არქივი (თვის შეჯამება)",
-        "no_moods": "ჯერ ჩანაწერები არ არის.",
-        "add_mission": "➕ ახალი მისიის დამატება",
-        "mission_title_input": "მისიის სათაური:",
-        "mission_desc_input": "აღწერა:",
-        "add_mission_btn": "➕ მისიის დამატება",
-        "mission_added": "მისია დაემატა!",
-        "reset_day": "🔄 დღის გადატვირთვა",
-        "reset_success": "დღიური მისიები განახლდა!",
-        "select_language": "🌐 აირჩიეთ ენა / Select Language",
-        "settings": "⚙️ პარამეტრები",
-        "username_label": "👤 მომხმარებლის სახელი:"
+CHESS_STATES = {
+    "green": {
+        "⚖️ ოქროს შუალედი (სიმშვიდე, ნეიტრალურობა)": {
+            "meaning": "⚖️ **ოქროს შუალედი:** ეს არის სიმშვიდე, როცა არც ხარობ და არც შფოთავ. უბრალოდ ხარ. ეს არის ყველაზე ჯანსაღი მდგომარეობა. ტვინმა იცის, რომ არ არის საჭირო ყოველთვის რაღაც იგრძნოს.",
+            "method": "ACT — ღირებულებებზე დაფუძნებული მოქმედება",
+            "action": "შეამჩნიე ეს წონასწორობა და გააკეთე ერთი პატარა საქმე, რომელიც შენთვის მნიშვნელოვანია (მაგ. ერთი ნაბიჯი მიზნისკენ ან ახლობლის მოკითხვა)."
+        },
+        "✨ შინაგანი სიმშვიდე და სიცხადე": {
+            "meaning": "🧘 **სიმშვიდე:** ეს არის შენი დამსახურება. დაუთმე ამ წუთს 5 წამი. უბრალოდ ისუნთქე და იგრძენი, რომ ახლა ყველაფერი რიგზეა. ტვინმა იცის, რომ უსაფრთხოდ ხარ.",
+            "method": "Mindfulness — აწმყოში დამაგრება",
+            "action": "20 წამი მშვიდად დააკვირდი შესუნთქვა-ამოსუნთქვას და დაიმახსოვრე სხეულის ეს მშვიდი შეგრძნება."
+        },
+        "⚡ მაღალი ენერგია და ენთუზიაზმი": {
+            "meaning": "⚡ **ენერგია:** ეს არის ოქროს დრო. ენერგია უნდა დახარჯო საქმეზე, რომელიც გინდა. ტვინმა მიიღოს სიგნალი: 'ვმოქმედებ, ვარ ძლიერი'.",
+            "method": "Behavioral Activation — გააზრებული მიმართულება",
+            "action": "აირჩიე ერთი კონკრეტული საქმე, რომელიც დღეს ყველაზე მეტად წაგწევს წინ, და 10 წუთით მთლიანად მას დაუთმე."
+        },
+        "🌱 მადლიერების და კმაყოფილების განცდა": {
+            "meaning": "🌱 **მადლიერება:** შეხედე ირგვლივ. მადლობა იმისთვის, რაც ახლა გაქვს. ეს არის ყველაზე ძლიერი ანტიდოტი შფოთვის წინააღმდეგ.",
+            "method": "Positive Psychology / Savoring — დაგემოვნება",
+            "action": "დაასახელე 1 კონკრეტული დეტალი, ადამიანი ან მომენტი, რისთვისაც ახლა მადლიერი ხარ, და ჩუმად გაიაზრე, რატომ არის ის შენთვის ძვირფასი."
+        },
+        "🎯 ღრმა ფოკუსი და ნაკადის (Flow) მდგომარეობა": {
+            "meaning": "🎯 **ფოკუსი:** შენ ხარ ნაკადში. არაფერი არ გადაგიშალოს. ტვინმა იცის, რომ ეს მდგომარეობა ძვირფასია.",
+            "method": "Flow / Deep Focus — ყურადღების დაცვა",
+            "action": "გამორთე ზედმეტი შეტყობინებები და მიეცი საკუთარ თავს 15-25 წუთიანი მშვიდი მუშაობის სივრცე."
+        },
+        "🤝 კავშირი სხვებთან (სითბო, სიახლოვე)": {
+            "meaning": "🤝 **კავშირი:** ეს არის ძალიან ღირებული. შენ ხარ სხვებთან და ეს გათბობს. დაუთმე დრო ამ ადამიანებს. ტვინმა იცის, რომ ის მარტო არ არის.",
+            "method": "CFT / Social Connection — სოციალური უსაფრთხოება",
+            "action": "გაუზიარე ერთი თბილი სიტყვა ან მოკითხვა იმ ადამიანს, ვისთანაც სითბოს გრძნობ."
+        },
+        "🌤️ მიღების განცდა (რაც არის, ისეა)": {
+            "meaning": "🌤️ **მიღება:** შენ ახლა თანხმდები იმაზე, რაც არის. ეს არის სიმწიფე. ტვინმა იცის: 'მე ვიღებ რეალობას, როგორც არის'.",
+            "method": "ACT — Radical Acceptance (რადიკალური მიღება)",
+            "action": "გაუშვი ზედმეტი წინააღმდეგობა იმ ფაქტის მიმართ, რასაც ახლა ვერ შეცვლი, და იკითხე: „ახლა რა არის ჩემი ყველაზე ჯანსაღი შემდეგი ნაბიჯი?“"
+        },
+        "💪 საკუთარი ძალის შეგრძნება": {
+            "meaning": "💪 **ძალა:** შენ გრძნობ შენს ძალას. გამოიყენე ის სიკეთისთვის. ტვინმა იცის: 'მე ვარ ძლიერი და ღირსეული'.",
+            "method": "Self-Efficacy — საკუთარი შესაძლებლობების გააზრება",
+            "action": "გაიხსენე ერთი სირთულე, რომელიც უკვე გადალახე, და მიმართე ეს ძალა იმ საქმეზე, რომელიც შენს პრინციპებს შეესაბამება."
+        },
+        "🕊️ პატიების და გაშვების განცდა": {
+            "meaning": "🕊️ **პატიება:** შენ ახლა ათავისუფლებ ტვირთს. ეს არის სიმსუბუქე. ტვინმა მიიღოს სიგნალი: 'მე ვათავისუფლებ, მე ვსუნთქავ'.",
+            "method": "ACT / Letting Go — შინაგანი ტვირთის გაშვება",
+            "action": "გააკეთე 3 ნელი ამოსუნთქვა და წარმოიდგინე, როგორ ტოვებ იმ წყენას ან დაძაბულობას, რომლის ტარებაც აღარ გჭირდება."
+        },
+        "🧠 სიცხადე და გადაწყვეტილების მიღება": {
+            "meaning": "🧠 **სიცხადე:** შენი გონება ნათელია. ახლა კარგი დროა გადაწყვეტილების მისაღებად. ტვინმა იცის: 'მე ვხედავ გზას'.",
+            "method": "CBT — გააზრებული გადაწყვეტილება",
+            "action": "ჩამოაყალიბე გადაწყვეტილება ერთი მარტივი წინადადებით და შეამოწმე, რამდენად ემთხვევა ის შენს გრძელვადიან სიმშვიდეს."
+        },
+        "💤 ღრმა დასვენება და აღდგენა": {
+            "meaning": "💤 **დასვენება:** ეს არის წამალი. ტვინმა მიიღოს სიგნალი: 'მე მაქვს უფლება დავისვენო და აღვიდგე'.",
+            "method": "Rest & Restoration — აღდგენითი პაუზა",
+            "action": "ნუ დაგეგმავ ამ წუთში დამატებით საქმეს — მიეცი სხეულსა და გონებას უფლება, მშვიდად აღიდგინოს ძალა."
+        }
     },
-    "English": {
-        "title": "⭐ GameOfUs: Family Edition",
-        "subtitle": "A game for kids • Support for parents • Growth for both",
-        "profile": "👤 Profile",
-        "enter_age": "Enter age:",
-        "group_label": "📌 Group:",
-        "tab_child": "👦 Hero Space",
-        "tab_parent": "👨‍👩‍👧 Mentor Panel",
-        "tab_chess": "♟️ Inner Chess",
-        "hello_hero": "Hello, Hero! 👋",
-        "stars_label": "Stars",
-        "level_label": "Level",
-        "xp_label": "XP Progress",
-        "energy_label": "⚡ Your Energy:",
-        "energy_plus": "🔋 Boost (+2)",
-        "energy_minus": "🪫 Tired (-2)",
-        "mood_title": "💭 How are you feeling today?",
-        "mood_happy": "😃 Happy",
-        "mood_calm": "🧘 Calm",
-        "mood_tired": "😴 Tired",
-        "mood_sad": "😔 Sad",
-        "mood_angry": "😡 Angry",
-        "mood_note_placeholder": "Add a quick note about your feelings (optional):",
-        "save_mood": "💾 Save Mood",
-        "mood_saved": "Mood saved to monthly archive! 🌿",
-        "urge_title": "🌊 Urge Surfing — Ride the Wave",
-        "urge_button": "⏱️ Ride the wave (10s pause)",
-        "urge_spinner": "The wave is passing... breathe deeply... 🌬️",
-        "urge_success": "✅ Great job! The wave passed!",
-        "missions_title": "📋 Today's Missions",
-        "completed": "✅ Completed",
-        "do_mission": "Complete",
-        "rewards_title": "🎁 Reward Store",
-        "rewards_locked_msg": "🔒 Rewards can only be redeemed Friday through Sunday! Collect stars for now. ✨",
-        "claim_reward": "Claim",
-        "locked_button": "🔒 Locked",
-        "reward_requested": "🎉 Request sent!",
-        "no_stars": "Not enough stars!",
-        "pending_rewards": "⏳ Your Pending Rewards",
-        "preparing_reward": "Mentor/Parent is preparing this reward!",
-        "parent_panel": "👨‍👩‍👧 Parent / Mentor Panel",
-        "level_up": "🎉 Reached Level {}!",
-        "bonus_stars": "⭐ Gift Bonus Stars",
-        "bonus_added": "+{} ⭐ added!",
-        "requested_rewards_parent": "🎁 Requested Rewards (To fulfill)",
-        "no_pending_rewards": "🎉 No pending rewards.",
-        "mark_done": "✅ Done",
-        "cant_do": "⚠️ Can't fulfill",
-        "mood_history": "📜 Complete Mood & Progress Archive",
-        "no_moods": "No records yet.",
-        "add_mission": "➕ Add New Mission",
-        "mission_title_input": "Mission title:",
-        "mission_desc_input": "Description:",
-        "add_mission_btn": "➕ Add Mission",
-        "mission_added": "Mission added!",
-        "reset_day": "🔄 Reset Day",
-        "reset_success": "Daily missions reset!",
-        "select_language": "🌐 Select Language",
-        "settings": "⚙️ Settings",
-        "username_label": "👤 Username:"
-    },
-    "Русский": {
-        "title": "⭐ GameOfUs: Family Edition",
-        "subtitle": "Игра для ребенка • Поддержка для родителя • Рост для обоих",
-        "profile": "👤 Профиль",
-        "enter_age": "Введите возраст:",
-        "group_label": "📌 Группа:",
-        "tab_child": "👦 Пространство Героя",
-        "tab_parent": "👨‍👩‍👧 Панель Ментора",
-        "tab_chess": "♟️ Внутренний Шахмат",
-        "hello_hero": "Привет, Герой! 👋",
-        "stars_label": "Звезды",
-        "level_label": "Уровень",
-        "xp_label": "XP Прогресс",
-        "energy_label": "⚡ Ваша энергия:",
-        "energy_plus": "🔋 Пополнить (+2)",
-        "energy_minus": "🪫 Я устал (-2)",
-        "mood_title": "💭 Как вы себя чувствуете сегодня?",
-        "mood_happy": "😃 Веселый",
-        "mood_calm": "🧘 Спокойный",
-        "mood_tired": "😴 Уставший",
-        "mood_sad": "😔 Грустный",
-        "mood_angry": "😡 Злой",
-        "mood_note_placeholder": "Запишите свои мысли (необязательно):",
-        "save_mood": "💾 Сохранить эмоцию",
-        "mood_saved": "Запись сохранена в архив! 🌿",
-        "urge_title": "🌊 Urge Surfing — Преодолей импульс",
-        "urge_button": "⏱ Переждать волну (пауза 10 сек)",
-        "urge_spinner": "Волна проходит... Дышите глубже... 🌬️",
-        "urge_success": "✅ Отлично! Волна прошла!",
-        "missions_title": "📋 Задания на сегодня",
-        "completed": "✅ Выполнено",
-        "do_mission": "Выполнить",
-        "rewards_title": "🎁 Магазин Наград",
-        "rewards_locked_msg": "🔒 Награды доступны только с пятницы по воскресенье! Собирайте звезды. ✨",
-        "claim_reward": "Получить",
-        "locked_button": "🔒 Заблокировано",
-        "reward_requested": "🎉 Запрос отправлен!",
-        "no_stars": "Не хватает звезд!",
-        "pending_rewards": "⏳ Ожидающие награды",
-        "preparing_reward": "Родитель готовит эту награду!",
-        "parent_panel": "👨‍👩‍👧 Панель Родителя / Ментора",
-        "level_up": "🎉 Переход на уровень {}!",
-        "bonus_stars": "⭐ Подарить бонусные звезды",
-        "bonus_added": "+{} ⭐ добавлено!",
-        "requested_rewards_parent": "🎁 Запрошенные награды",
-        "no_pending_rewards": "🎉 Нет ожидающих наград.",
-        "mark_done": "✅ Выполнено",
-        "cant_do": "⚠️ Не могу выполнить",
-        "mood_history": "📜 Полный архив эмоций и прогресса",
-        "no_moods": "Записей пока нет.",
-        "add_mission": "➕ Добавить новое задание",
-        "mission_title_input": "Название задания:",
-        "mission_desc_input": "Описание:",
-        "add_mission_btn": "➕ Добавить",
-        "mission_added": "Задание добавлено!",
-        "reset_day": "🔄 Сброс дня",
-        "reset_success": "Дневные задания обновлены!",
-        "select_language": "🌐 Выберите язык",
-        "settings": "⚙️ Настройки",
-        "username_label": "👤 Имя пользователя:"
+    "dark": {
+        "🔥 ძველი ჩვევის ძახილი / ცდუნება": {
+            "meaning": "🔥 **ცდუნება:** ეს არის მხოლოდ ტალღა. ის მოვიდა და წავა. ნუ ებრძვი, უბრალოდ უყურე. ტვინმა იცის: 'მე არ ვარ ეს იმპულსი, მე ვარ დამკვირვებელი'.",
+            "method": "DBT — Urge Surfing (იმპულსის ტალღაზე ყოფნა)",
+            "action": "დააკვირდი იმპულსს, როგორც ტალღას: სად იგრძნობა სხეულში? მოიცადე რამდენიმე წუთი და შეამჩნიე, როგორ იცვლება მისი სიმძლავრე."
+        },
+        "🏃 იმპულსური რეაქცია / მოუთმენლობა": {
+            "meaning": "🏃 **იმპულსი:** გაჩერდი. სანამ რამეს იტყვი ან გააკეთებ, დაითვალე 10-მდე. ტვინმა მიიღოს სიგნალი: 'მე ვირჩევ პაუზას'.",
+            "method": "DBT — STOP Skill (შეჩერდი და პაუზა აიღე)",
+            "action": "გაჩერდი, გადადგი ნაბიჯი უკან, გააკეთე ერთი ღრმა ამოსუნთქვა და მხოლოდ შემდეგ გადაწყვიტე, როგორ უპასუხო."
+        },
+        "👥 სხვების სიამოვნება (People-pleasing)": {
+            "meaning": "👥 **სხვების სიამოვნება:** ახლა შენი საზღვრები მნიშვნელოვანია. შენ არ ხარ ვალდებული ყველას ასიამოვნო. ტვინმა იცის: 'ჩემი მშვიდობა პირველ ადგილზეა'.",
+            "method": "ACT / Boundaries — საზღვრების გაცნობიერება",
+            "action": "ჰკითხე საკუთარ თავს: „რა მჭირდება ახლა მე და რაზე ვამბობ 'კი'-ს მხოლოდ შიშის ან ჩვევის გამო?“"
+        },
+        "😮‍💨 დაღლილობა და ყურადღების გაფანტვა": {
+            "meaning": "😮‍💨 **დაღლილობა:** ეს ნიშნავს, რომ დასვენება გჭირდება. ტვინმა მიიღოს სიგნალი: 'მე მაქვს უფლება დავისვენო'. დალიე წყალი, გაისეირნე ან უბრალოდ თვალები დახუჭე.",
+            "method": "DBT / Self-Care — ფიზიოლოგიური გადატვირთვა",
+            "action": "დალიე ჭიქა წყალი, მოიხსენი თვალები ეკრანიდან და მიეცი თავს 3-5 წუთიანი სრული განტვირთვა."
+        },
+        "💭 მომავლის შფოთვა / უაზრო ფიქრები": {
+            "meaning": "💭 **შფოთვა:** ტვინი ცდილობს დაგიცვას იმისგან, რაც ჯერ არ მომხდარა. უთხარი მას: 'მე ვარ აქ, ახლა. ყველაფერი რიგზეა'. ისუნთქე ღრმად 3-ჯერ.",
+            "method": "CBT & Grounding — აწმყოში დაბრუნება",
+            "action": "დაასახელე 3 რამ, რასაც ახლა ხედავ, 2 რამ, რასაც ეხები, და 1 ბგერა, რასაც ისმენ — დააბრუნე ყურადღება დღევანდელ წუთში."
+        },
+        "😡 ბრაზი და გაღიზიანება (არსაიდან)": {
+            "meaning": "😡 **ბრაზი:** ეს ენერგიაა. ნუ მიმართავ სხვისკენ. უთხარი: 'მე ვგრძნობ ბრაზს, მაგრამ მე არ ვარ ბრაზი'. გაისეირნე, ან დაარტყი ბალიშს.",
+            "method": "DBT / Somatic Release — ენერგიის უსაფრთხო განმუხტვა",
+            "action": "შეანელე სუნთქვა და მიმართე ზედმეტი დაძაბულობა უსაფრთხო ფიზიკურ მოძრაობაში — ნუ მიიღებ მნიშვნელოვან გადაწყვეტილებას გაღიზიანების პიკზე."
+        },
+        "😔 სევდა და მარტოობის განცდა": {
+            "meaning": "😔 **სევდა:** ნება მიეცი, რომ იყოს. ეს ნიშნავს, რომ რაღაც გენატრება ან გტკივა. არ გაურბიოდე. ტვინმა იცის: 'მე მაქვს უფლება ვიყო სევდიანი'.",
+            "method": "CFT — თვითთანაგრძნობა და ემოციის მიღება",
+            "action": "ნუ გაკიცხავ თავს სევდის გამო; უთხარი საკუთარ თავს თბილი სიტყვები, როგორც ეტყოდი ახლო მეგობარს მძიმე დღეს."
+        },
+        "😨 შიში და გაურკვევლობა": {
+            "meaning": "😨 **შიში:** ტვინი გეუბნება, რომ რაღაც საშიშია. ჰკითხე: 'ეს არის რეალური საფრთხე თუ ილუზია?'. ტვინმა იცის: 'მე ვარ უსაფრთხოდ'.",
+            "method": "CBT — ფაქტისა და ვარაუდის გამიჯვნა",
+            "action": "გამოყავი: რა არის დადასტურებული ფაქტი ამ წუთას და რა არის მხოლოდ ტვინის მიერ დახატული შესაძლო სცენარი?"
+        },
+        "🪞 საკუთარი თავის კრიტიკა (შიგა ხმა)": {
+            "meaning": "🪞 **კრიტიკა:** ეს არის შენი შიგა ხმა, რომელიც გეუბნება, რომ არ ხარ საკმარისი. ეს ტყუილია. ტვინმა იცის: 'მე ვარ საკმარისი, როგორც ვარ'.",
+            "method": "CBT & CFT — შიგა კრიტიკოსის გადაფასება",
+            "action": "შეცვალე მკაცრი ბრალდება უფრო სამართლიანი და მხარდამჭერი ფრაზით: „მე ვსწავლობ და ვცდილობ, შეცდომა ჩემს ღირებულებას არ შლის“."
+        },
+        "😶 სიცარიელე და აპათია (არაფერი მინდა)": {
+            "meaning": "😶 **სიცარიელე:** ეს არ არის ცუდი. ეს არის სივრცე. ნება მიეცი, რომ იყოს. ტვინმა იცის: 'სიცარიელე ნიშნავს, რომ მე არ ვარ დაკავებული ცუდი აზრებით'.",
+            "method": "ACT / Gentle Activation — ძალიან მცირე სვლა",
+            "action": "არ მოითხოვო თავისგან დიდი მოტივაცია; გააკეთე მხოლოდ ერთი უმარტივესი, 1-2 წუთიანი ქმედება (მაგ. ფანჯრის გაღება ან წყლის დალევა)."
+        }
     }
 }
 
-def t(key):
-    lang = st.session_state.get("language", "ქართული")
-    return TRANSLATIONS.get(lang, TRANSLATIONS["ქართული"]).get(key, key)
-
 # ==========================================
-# 3. 🪪 მომხმარებლის პროფილი (Sidebar)
+# 2. 🪪 მომხმარებლის პროფილი (Sidebar)
 # ==========================================
-st.sidebar.header(f"⚙️ {t('settings')}")
+st.sidebar.header("👤 პროფილი")
 
-language_list = ["ქართული", "English", "Русский"]
-current_lang = st.session_state.get("language", "ქართული")
-lang_index = language_list.index(current_lang) if current_lang in language_list else 0
-
-selected_lang = st.sidebar.selectbox(
-    t("select_language"),
-    options=language_list,
-    index=lang_index
-)
-
-if selected_lang != current_lang:
-    st.session_state.language = selected_lang
-    scroll_to_top()
-    st.rerun()
-
-st.sidebar.divider()
-st.sidebar.header(t("profile"))
-
-username = st.sidebar.text_input(t("username_label"), value="ბექა")
+username = st.sidebar.text_input("👤 მომხმარებლის სახელი:", value="ბექა")
 safe_username = "".join(c for c in username if c.isalnum() or c in (' ', '_')).rstrip() or "unknown_user"
 DB_FILE = f"user_data_{safe_username}.json"
 
 # ==========================================
-# 4. 🔒 Session State ინიციალიზაცია
+# 3. 🔒 Session State ინიციალიზაცია
 # ==========================================
 DEFAULT_REWARDS = [
     {"title": "🚲 30 წუთი ველოსიპედით სეირნობა", "cost": 3},
@@ -705,7 +578,6 @@ DEFAULT_REWARDS = [
 
 def get_defaults():
     return {
-        'language': "ქართული",
         'xp': 0,
         'level': 1,
         'stars': 0,
@@ -729,7 +601,7 @@ for k, v in get_defaults().items():
         st.session_state[k] = v
 
 # ==========================================
-# 5. მონაცემების შენახვა/ჩატვირთვა
+# 4. მონაცემების შენახვა/ჩატვირთვა
 # ==========================================
 def load_user_data():
     defaults_map = get_defaults()
@@ -752,7 +624,6 @@ def save_user_data():
         "stars": st.session_state.stars,
         "energy": st.session_state.energy,
         "age": st.session_state.age,
-        "language": st.session_state.language,
         "completed_missions": list(st.session_state.completed_missions),
         "requested_rewards": st.session_state.requested_rewards,
         "parent_penalties": st.session_state.parent_penalties,
@@ -785,7 +656,7 @@ if st.session_state.last_active_date != today_str:
     st.session_state.last_active_date = today_str
     save_user_data()
 
-age = st.sidebar.number_input(t("enter_age"), min_value=6, max_value=99, value=int(st.session_state.age), step=1)
+age = st.sidebar.number_input("შეიყვანე ასაკი:", min_value=6, max_value=99, value=int(st.session_state.age), step=1)
 if age != st.session_state.age:
     st.session_state.age = age
     save_user_data()
@@ -801,15 +672,15 @@ elif 18 <= age <= 25:
 else:
     age_group_name = "26+ წელი (ბრძენი მენტორი)"
 
-st.sidebar.info(f"{t('group_label')} **{age_group_name}**")
+st.sidebar.info(f"📌 ჯგუფი: **{age_group_name}**")
 
 # ==========================================
-# 6. 🪙 ცოცხალი მედალიონის კომპონენტი
+# 5. 🪙 ცოცხალი მედალიონის კომპონენტი
 # ==========================================
 def render_medallion(unique_key):
     st.subheader("🪙 მადლიერების მედალიონი")
     is_front = st.session_state.medallion_flips % 2 == 0
-    
+
     if is_front:
         st.markdown("""
         <div class="medallion-box medallion-front">
@@ -842,20 +713,19 @@ def render_medallion(unique_key):
             st.rerun()
 
 # ==========================================
-# 7. მთავარი ინტერფეისი
+# 6. მთავარი ინტერფეისი
 # ==========================================
-# ნახატის ბანერი ზედა თავისუფალ სივრცეში
 st.markdown('<div class="hero-banner"></div>', unsafe_allow_html=True)
 
-st.title(t("title"))
-st.caption(t("subtitle"))
+st.title("⭐ GameOfUs: Family Edition")
+st.caption("თამაში ბავშვისთვის • მხარდაჭერა მშობლისთვის • ზრდა ორივესთვის")
 
-tab1, tab2, tab3 = st.tabs([t("tab_child"), t("tab_parent"), t("tab_chess")])
+tab1, tab2, tab3 = st.tabs(["👦 გმირის სივრცე", "👨‍👩‍👧 მენტორის პანელი", "♟️ შინაგანი ჭადრაკი"])
 
 # ---------------- TAB 1: გმირის სივრცე ----------------
 with tab1:
-    st.subheader(t("hello_hero"))
-    
+    st.subheader("გამარჯობა, გმირო! 👋")
+
     daily_quotes = [
         "მე არ ვარ ჩემი ჩავარდნა. მე ვარ ჩემი ადგომა.",
         "როცა ტვინი გეუბნება, რომ მარტო ხარ, გაიხსენე, რომ სადღაც არის ვიღაც, ვისაც შენი იმედი აქვს.",
@@ -874,20 +744,20 @@ with tab1:
         💡 "{quote_of_the_day}"
     </div>
     """, unsafe_allow_html=True)
-    
+
     st.markdown(f"""
     <div class="hero-stats">
         <div class="stat-item">
             <span class="stat-val">{st.session_state.stars} ⭐</span>
-            <span class="stat-lbl">{t('stars_label')}</span>
+            <span class="stat-lbl">ვარსკვლავები</span>
         </div>
         <div class="stat-item">
             <span class="stat-val">Lvl {st.session_state.level}</span>
-            <span class="stat-lbl">{t('level_label')}</span>
+            <span class="stat-lbl">დონე</span>
         </div>
         <div class="stat-item">
             <span class="stat-val">{st.session_state.xp} / 100</span>
-            <span class="stat-lbl">{t('xp_label')}</span>
+            <span class="stat-lbl">XP პროგრესი</span>
         </div>
         <div class="stat-item">
             <span class="stat-val">{st.session_state.energy}/10 ⚡</span>
@@ -895,18 +765,18 @@ with tab1:
         </div>
     </div>
     """, unsafe_allow_html=True)
-    
+
     st.progress(st.session_state.xp / 100)
 
     col1, col2 = st.columns(2)
     with col1:
-        if st.button(t("energy_plus"), key=f"en_plus_{safe_username}", use_container_width=True):
+        if st.button("🔋 მომატება (+2)", key=f"en_plus_{safe_username}", use_container_width=True):
             st.session_state.energy = min(10, st.session_state.energy + 2)
             save_user_data()
             scroll_to_top()
             st.rerun()
     with col2:
-        if st.button(t("energy_minus"), key=f"en_minus_{safe_username}", use_container_width=True):
+        if st.button("🪫 დავიღალე (-2)", key=f"en_minus_{safe_username}", use_container_width=True):
             st.session_state.energy = max(1, st.session_state.energy - 2)
             save_user_data()
             scroll_to_top()
@@ -916,34 +786,34 @@ with tab1:
     render_medallion(f"med_child_{safe_username}")
     st.divider()
 
-    st.subheader(t("mood_title"))
+    st.subheader("💭 როგორ გრძნობ თავს დღეს?")
     col_e1, col_e2, col_e3, col_e4, col_e5 = st.columns(5)
-    if col_e1.button("😃", key=f"m1_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = t("mood_happy")
-    if col_e2.button("🧘", key=f"m2_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = t("mood_calm")
-    if col_e3.button("😴", key=f"m3_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = t("mood_tired")
-    if col_e4.button("😔", key=f"m4_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = t("mood_sad")
-    if col_e5.button("😡", key=f"m5_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = t("mood_angry")
+    if col_e1.button("😃", key=f"m1_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😃 მხიარული"
+    if col_e2.button("🧘", key=f"m2_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "🧘 მშვიდი"
+    if col_e3.button("😴", key=f"m3_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😴 დაღლილი"
+    if col_e4.button("😔", key=f"m4_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😔 მოწყენილი"
+    if col_e5.button("😡", key=f"m5_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😡 გაბრაზებული"
 
     if st.session_state.selected_mood_temp:
         st.caption(f"არჩეული განწყობა: **{st.session_state.selected_mood_temp}**")
 
-    mood_note = st.text_input(t("mood_note_placeholder"), key=f"mood_note_{safe_username}")
-    if st.button(t("save_mood"), key=f"save_mood_{safe_username}"):
+    mood_note = st.text_input("დაამატე პატარა ჩანაწერი შენს ემოციაზე (არასავალდებულო):", key=f"mood_note_{safe_username}")
+    if st.button("💾 ემოციის შენახვა", key=f"save_mood_{safe_username}"):
         chosen = st.session_state.selected_mood_temp
         if chosen or mood_note:
             entry = f"{today_str} | {chosen if chosen else '📝'} {mood_note}"
             st.session_state.mood_logs.append(entry)
             st.session_state.selected_mood_temp = None
             save_user_data()
-            st.success(t("mood_saved"))
+            st.success("ემოცია ჩაინიშნა და შეინახა თვის არქივში! 🌿")
 
     st.divider()
 
-    st.subheader(t("urge_title"))
-    if st.button(t("urge_button"), key=f"urge_btn_{safe_username}", use_container_width=True):
-        with st.spinner(t("urge_spinner")):
+    st.subheader("🌊 Urge Surfing — იმპულსის ტალღა")
+    if st.button("⏱️ ტალღის გადაგორება (10 წამიანი პაუზა)", key=f"urge_btn_{safe_username}", use_container_width=True):
+        with st.spinner("ტალღა გადადის... ისუნთქე ღრმად... 🌬️"):
             time.sleep(10)
-        st.success(t("urge_success"))
+        st.success("✅ ყოჩაღ! ტალღამ ჩაიარა!")
         st.session_state.xp += 15
         st.session_state.stars += 1
         save_user_data()
@@ -951,9 +821,9 @@ with tab1:
 
     st.divider()
 
-    st.subheader(f"{t('missions_title')} ({today_str})")
-    current_missions = AgeBasedMissions.get_missions_for_age(st.session_state.age, lang=st.session_state.language) + st.session_state.custom_missions
-    
+    st.subheader(f"📋 დღევანდელი მისიები ({today_str})")
+    current_missions = AgeBasedMissions.get_missions_for_age(st.session_state.age) + st.session_state.custom_missions
+
     for m in current_missions:
         is_done = m['id'] in st.session_state.completed_missions
         st.markdown(f"""
@@ -962,11 +832,11 @@ with tab1:
             <div style="font-size: 0.9rem; color: #64748B; margin-top: 4px;">{m['desc']}</div>
         </div>
         """, unsafe_allow_html=True)
-        
+
         if is_done:
-            st.success(t("completed"))
+            st.success("✅ შესრულებულია")
         else:
-            if st.button(f"{t('do_mission')} (+20 XP | +1 ⭐)", key=f"do_{m['id']}_{safe_username}"):
+            if st.button(f"შესრულება (+20 XP | +1 ⭐)", key=f"do_{m['id']}_{safe_username}"):
                 st.session_state.completed_missions.add(m['id'])
                 st.session_state.xp += 20
                 st.session_state.stars += 1
@@ -979,11 +849,11 @@ with tab1:
 
     st.divider()
 
-    st.subheader(t("rewards_title"))
+    st.subheader("🎁 ჯილდოების მაღაზია")
     weekday = get_now().weekday()
     is_weekend_window = weekday in [4, 5, 6]
     if not is_weekend_window:
-        st.info(t("rewards_locked_msg"))
+        st.info("🔒 ჯილდოების განაღდება შესაძლებელია პარასკევიდან კვირის ჩათვლით! ახლა დააგროვე ვარსკვლავები. ✨")
 
     for idx, r in enumerate(st.session_state.rewards):
         st.markdown(f"""
@@ -993,37 +863,37 @@ with tab1:
         </div>
         """, unsafe_allow_html=True)
         if is_weekend_window:
-            if st.button(t("claim_reward"), key=f"req_{idx}_{safe_username}"):
+            if st.button("მიღება", key=f"req_{idx}_{safe_username}"):
                 if st.session_state.stars >= r['cost']:
                     st.session_state.stars -= r['cost']
                     st.session_state.requested_rewards.append(r['title'])
                     save_user_data()
-                    st.success(t("reward_requested"))
+                    st.success("🎉 მოთხოვნა გაიგზავნა!")
                     scroll_to_top()
                     st.rerun()
                 else:
-                    st.error(t("no_stars"))
+                    st.error("არ გყოფნის ვარსკვლავები!")
         else:
-            st.button(t("locked_button"), key=f"req_dis_{idx}_{safe_username}", disabled=True)
+            st.button("🔒 ჩაკეტილია", key=f"req_dis_{idx}_{safe_username}", disabled=True)
 
     if st.session_state.requested_rewards:
-        st.subheader(t("pending_rewards"))
+        st.subheader("⏳ შენი მომლოდინე ჯილდოები")
         for req_item in st.session_state.requested_rewards:
-            st.warning(f"🎁 **{req_item}** — {t('preparing_reward')}")
+            st.warning(f"🎁 **{req_item}** — მენტორი/მშობელი ამზადებს ამ ჯილდოს!")
 
 # ---------------- TAB 2: მენტორის პანელი ----------------
 with tab2:
-    st.header(t("parent_panel"))
+    st.header("👨‍👩‍👧 მშობლის / მენტორის პანელი")
     col_p1, col_p2, col_p3 = st.columns(3)
-    col_p1.metric(label=t("level_label"), value=st.session_state.level)
-    col_p2.metric(label=t("xp_label"), value=f"{st.session_state.xp} / 100")
-    col_p3.metric(label=t("stars_label"), value=st.session_state.stars)
+    col_p1.metric(label="დონე", value=st.session_state.level)
+    col_p2.metric(label="XP პროგრესი", value=f"{st.session_state.xp} / 100")
+    col_p3.metric(label="ვარსკვლავები", value=st.session_state.stars)
 
     st.divider()
     render_medallion(f"med_parent_{safe_username}")
     st.divider()
 
-    st.subheader(t("bonus_stars"))
+    st.subheader("⭐ ბონუს ვარსკვლავის გაჩუქება")
     col_b1, col_b2, col_b3 = st.columns(3)
     with col_b1:
         if st.button("➕ 1 ⭐", key=f"b1_{safe_username}", use_container_width=True):
@@ -1046,22 +916,22 @@ with tab2:
 
     st.divider()
 
-    st.subheader(t("requested_rewards_parent"))
+    st.subheader("🎁 მოთხოვნილი ჯილდოები (შესასრულებელი)")
     if not st.session_state.requested_rewards:
-        st.write(t("no_pending_rewards"))
+        st.write("🎉 მომლოდინე ჯილდოები არ არის.")
     else:
         for idx, req_title in enumerate(st.session_state.requested_rewards):
             col_req1, col_req2, col_req3 = st.columns([2, 1, 1])
             with col_req1:
                 st.markdown(f"👉 **{req_title}**")
             with col_req2:
-                if st.button(t("mark_done"), key=f"done_{idx}_{safe_username}"):
+                if st.button("✅ შესრულდა", key=f"done_{idx}_{safe_username}"):
                     st.session_state.requested_rewards.pop(idx)
                     save_user_data()
                     scroll_to_top()
                     st.rerun()
             with col_req3:
-                if st.button(t("cant_do"), key=f"fail_{idx}_{safe_username}"):
+                if st.button("⚠️ ვერ ვასრულებ", key=f"fail_{idx}_{safe_username}"):
                     st.session_state.requested_rewards.pop(idx)
                     st.session_state.stars += 2
                     st.session_state.parent_penalties += 1
@@ -1071,28 +941,28 @@ with tab2:
 
     st.divider()
 
-    st.subheader(t("mood_history"))
+    st.subheader("📜 ემოციების და პროგრესის სრული არქივი (თვის შეჯამება)")
     all_moods = st.session_state.mood_logs
     if all_moods:
         st.markdown(f"📊 სულ შენახულია **{len(all_moods)}** ემოციის ჩანაწერი.")
-        
+
         items_per_page = 5
         total_pages = max(1, (len(all_moods) + items_per_page - 1) // items_per_page)
-        
+
         if total_pages > 1:
             page_num = st.slider("📄 აირჩიეთ არქივის გვერდი:", min_value=1, max_value=total_pages, value=1, key=f"mood_page_{safe_username}")
         else:
             page_num = 1
-        
+
         start_idx = (page_num - 1) * items_per_page
         end_idx = start_idx + items_per_page
         current_page_items = list(reversed(all_moods))[start_idx:end_idx]
-        
+
         st.markdown(f"*(გვერდი {page_num} / {total_pages})*")
         for log in current_page_items:
             st.markdown(f'<div class="game-card" style="padding: 0.7rem 1rem; margin-bottom: 0.5rem;">• {log}</div>', unsafe_allow_html=True)
     else:
-        st.write(t("no_moods"))
+        st.write("ჯერ ჩანაწერები არ არის.")
 
     if st.session_state.daily_history:
         st.markdown("#### 🗓️ წარსული დღიური შეჯამებები:")
@@ -1103,21 +973,21 @@ with tab2:
 
     st.subheader("📖 ზღაპრების ბიბლიოთეკა")
     st.markdown("აირჩიეთ ზღაპარი წასაკითხად (თქვენთვის ან ბავშვისთვის):")
-    
+
     selected_tale = st.selectbox(
         "აირჩიე ზღაპარი:",
         list(FAIRY_TALES.keys()),
         key=f"tale_select_{safe_username}"
     )
-    
+
     if selected_tale:
         st.markdown(FAIRY_TALES[selected_tale])
 
     st.divider()
 
     st.subheader("📋 მისიების მართვა (დამატება / წაშლა)")
-    all_current_missions = AgeBasedMissions.get_missions_for_age(st.session_state.age, lang=st.session_state.language) + st.session_state.custom_missions
-    
+    all_current_missions = AgeBasedMissions.get_missions_for_age(st.session_state.age) + st.session_state.custom_missions
+
     for m in all_current_missions:
         col_m1, col_m2 = st.columns([3, 1])
         with col_m1:
@@ -1136,23 +1006,23 @@ with tab2:
                 st.caption("საბაზისო მისია")
 
     st.write("")
-    new_m_title = st.text_input(t("mission_title_input"), key=f"new_title_{safe_username}")
-    new_m_desc = st.text_input(t("mission_desc_input"), key=f"new_desc_{safe_username}")
-    if st.button(t("add_mission_btn"), key=f"add_btn_{safe_username}"):
+    new_m_title = st.text_input("მისიის სათაური:", key=f"new_title_{safe_username}")
+    new_m_desc = st.text_input("აღწერა:", key=f"new_desc_{safe_username}")
+    if st.button("➕ მისიის დამატება", key=f"add_btn_{safe_username}"):
         if new_m_title and new_m_desc:
             new_id = f"custom_{int(get_now().timestamp())}"
             st.session_state.custom_missions.append({"title": new_m_title, "desc": new_m_desc, "id": new_id})
             save_user_data()
-            st.success(t("mission_added"))
+            st.success("მისია დაემატა!")
             scroll_to_top()
             st.rerun()
 
     st.divider()
 
-    if st.button(t("reset_day"), key=f"reset_btn_{safe_username}"):
+    if st.button("🔄 დღის გადატვირთვა", key=f"reset_btn_{safe_username}"):
         st.session_state.completed_missions.clear()
         save_user_data()
-        st.success(t("reset_success"))
+        st.success("დღიური მისიები განახლდა!")
         scroll_to_top()
         st.rerun()
 
@@ -1164,99 +1034,50 @@ with tab3:
     st.divider()
 
     st.subheader("1. 🧭 აირჩიე შენი მიმდინარე სამყარო:")
-    
+
     col_state1, col_state2 = st.columns(2)
-    
+
     with col_state1:
         green_state = st.selectbox(
             "🌿 ნათელი დღეები",
-            [
-                "---",
-                "⚖️ ოქროს შუალედი (სიმშვიდე, ნეიტრალურობა)",
-                "✨ შინაგანი სიმშვიდე და სიცხადე",
-                "⚡ მაღალი ენერგია და ენთუზიაზმი",
-                "🌱 მადლიერების და კმაყოფილების განცდა",
-                "🎯 ღრმა ფოკუსი და ნაკადის (Flow) მდგომარეობა",
-                "🤝 კავშირი სხვებთან (სითბო, სიახლოვე)",
-                "🌤️ მიღების განცდა (რაც არის, ისეა)",
-                "💪 საკუთარი ძალის შეგრძნება",
-                "🕊️ პატიების და გაშვების განცდა",
-                "🧠 სიცხადე და გადაწყვეტილების მიღება",
-                "💤 ღრმა დასვენება და აღდგენა"
-            ],
+            ["---"] + list(CHESS_STATES["green"].keys()),
             key=f"green_state_{safe_username}"
         )
 
     with col_state2:
         dark_state = st.selectbox(
             "🌑 რთული დღეები",
-            [
-                "---",
-                "🔥 ძველი ჩვევის ძახილი / ცდუნება",
-                "🏃 იმპულსური რეაქცია / მოუთმენლობა",
-                "👥 სხვების სიამოვნება (People-pleasing)",
-                "😮‍💨 დაღლილობა და ყურადღების გაფანტვა",
-                "💭 მომავლის შფოთვა / უაზრო ფიქრები",
-                "😡 ბრაზი და გაღიზიანება (არსაიდან)",
-                "😔 სევდა და მარტოობის განცდა",
-                "😨 შიში და გაურკვევლობა",
-                "🪞 საკუთარი თავის კრიტიკა (შიგა ხმა)",
-                "😶 სიცარიელე და აპათია (არაფერი მინდა)"
-            ],
+            ["---"] + list(CHESS_STATES["dark"].keys()),
             key=f"dark_state_{safe_username}"
         )
 
     state_choice = None
+    state_data = None
     if green_state != "---":
         state_choice = f"🟢 {green_state}"
+        state_data = CHESS_STATES["green"][green_state]
     elif dark_state != "---":
         state_choice = f"🌑 {dark_state}"
+        state_data = CHESS_STATES["dark"][dark_state]
 
     st.divider()
-    
-    if state_choice:
-        st.subheader("🛡️ შენი განმარტება:")
-        
-        if green_state != "---":
-            messages_green = {
-                "ოქროს შუალედი": "⚖️ **ოქროს შუალედი:** ეს არის სიმშვიდე, როცა არც ხარობ და არც შფოთავ. უბრალოდ ხარ. ეს არის ყველაზე ჯანსაღი მდგომარეობა. ტვინმა იცის, რომ არ არის საჭირო ყოველთვის რაღაც იგრძნოს.",
-                "სიმშვიდე": "🧘 **სიმშვიდე:** ეს არის შენი დამსახურება. დაუთმე ამ წუთს 5 წამი. უბრალოდ ისუნთქე და იგრძენი, რომ ახლა ყველაფერი რიგზეა. ტვინმა იცის, რომ უსაფრთხოდ ხარ.",
-                "ენერგია": "⚡ **ენერგია:** ეს არის ოქროს დრო. ენერგია უნდა დახარჯო საქმეზე, რომელიც გინდა. ტვინმა მიიღოს სიგნალი: 'ვმოქმედებ, ვარ ძლიერი'.",
-                "მადლიერების": "🌱 **მადლიერება:** შეხედე ირგვლივ. მადლობა იმისთვის, რაც ახლა გაქვს. ეს არის ყველაზე ძლიერი ანტიდოტი შფოთვის წინააღმდეგ.",
-                "ფოკუსი": "🎯 **ფოკუსი:** შენ ხარ ნაკადში. არაფერი არ გადაგიშალოს. ტვინმა იცის, რომ ეს მდგომარეობა ძვირფასია.",
-                "კავშირი": "🤝 **კავშირი:** ეს არის ძალიან ღირებული. შენ ხარ სხვებთან და ეს გათბობს. დაუთმე დრო ამ ადამიანებს. ტვინმა იცის, რომ ის მარტო არ არის.",
-                "მიღების": "🌤️ **მიღება:** შენ ახლა თანხმდები იმაზე, რაც არის. ეს არის სიმწიფე. ტვინმა იცის: 'მე ვიღებ რეალობას, როგორც არის'.",
-                "ძალის": "💪 **ძალა:** შენ გრძნობ შენს ძალას. გამოიყენე ის სიკეთისთვის. ტვინმა იცის: 'მე ვარ ძლიერი და ღირსეული'.",
-                "პატიების": "🕊️ **პატიება:** შენ ახლა ათავისუფლებ ტვირთს. ეს არის სიმსუბუქე. ტვინმა მიიღოს სიგნალი: 'მე ვათავისუფლებ, მე ვსუნთქავ'.",
-                "სიცხადე": "🧠 **სიცხადე:** შენი გონება ნათელია. ახლა კარგი დროა გადაწყვეტილების მისაღებად. ტვინმა იცის: 'მე ვხედავ გზას'.",
-                "დასვენება": "💤 **დასვენება:** ეს არის წამალი. ტვინმა მიიღოს სიგნალი: 'მე მაქვს უფლება დავისვენო და აღვიდგე'."
-            }
-            for key_word, text_val in messages_green.items():
-                if key_word in green_state:
-                    st.markdown(f'<div class="chess-green">{text_val}</div>', unsafe_allow_html=True)
-                    break
 
-        elif dark_state != "---":
-            messages_dark = {
-                "ცდუნება": "🔥 **ცდუნება:** ეს არის მხოლოდ ტალღა. ის მოვიდა და წავა. ნუ ებრძვი, უბრალოდ უყურე. ტვინმა იცის: 'მე არ ვარ ეს იმპულსი, მე ვარ დამკვირვებელი'.",
-                "იმპულსური": "🏃 **იმპულსი:** გაჩერდი. სანამ რამეს იტყვი ან გააკეთებ, დაითვალე 10-მდე. ტვინმა მიიღოს სიგნალი: 'მე ვირჩევ პაუზას'.",
-                "People-pleasing": "👥 **სხვების სიამოვნება:** ახლა შენი საზღვრები მნიშვნელოვანია. შენ არ ხარ ვალდებული ყველას ასიამოვნო. ტვინმა იცის: 'ჩემი მშვიდობა პირველ ადგილზეა'.",
-                "დაღლილობა": "😮‍💨 **დაღლილობა:** ეს ნიშნავს, რომ დასვენება გჭირდება. ტვინმა მიიღოს სიგნალი: 'მე მაქვს უფლება დავისვენო'. დალიე წყალი, გაისეირნე ან უბრალოდ თვალები დახუჭე.",
-                "შფოთვა": "💭 **შფოთვა:** ტვინი ცდილობს დაგიცვას იმისგან, რაც ჯერ არ მომხდარა. უთხარი მას: 'მე ვარ აქ, ახლა. ყველაფერი რიგზეა'. ისუნთქე ღრმად 3-ჯერ.",
-                "ბრაზი": "😡 **ბრაზი:** ეს ენერგიაა. ნუ მიმართავ სხვისკენ. უთხარი: 'მე ვგრძნობ ბრაზს, მაგრამ მე არ ვარ ბრაზი'. გაისეირნე, ან დაარტყი ბალიშს.",
-                "სევდა": "😔 **სევდა:** ნება მიეცი, რომ იყოს. ეს ნიშნავს, რომ რაღაც გენატრება ან გტკივა. არ გაურბიოდე. ტვინმა იცის: 'მე მაქვს უფლება ვიყო სევდიანი'.",
-                "შიში": "😨 **შიში:** ტვინი გეუბნება, რომ რაღაც საშიშია. ჰკითხე: 'ეს არის რეალური საფრთხე თუ ილუზია?'. ტვინმა იცის: 'მე ვარ უსაფრთხოდ'.",
-                "კრიტიკა": "🪞 **კრიტიკა:** ეს არის შენი შიგა ხმა, რომელიც გეუბნება, რომ არ ხარ საკმარისი. ეს ტყუილია. ტვინმა იცის: 'მე ვარ საკმარისი, როგორც ვარ'.",
-                "სიცარიელე": "😶 **სიცარიელე:** ეს არ არის ცუდი. ეს არის სივრცე. ნება მიეცი, რომ იყოს. ტვინმა იცის: 'სიცარიელე ნიშნავს, რომ მე არ ვარ დაკავებული ცუდი აზრებით'."
-            }
-            for key_word, text_val in messages_dark.items():
-                if key_word in dark_state:
-                    st.markdown(f'<div class="chess-dark">{text_val}</div>', unsafe_allow_html=True)
-                    break
+    if state_choice and state_data:
+        st.subheader("🛡️ შენი განმარტება და ფსიქოლოგიური სვლა:")
+
+        box_class = "chess-green" if green_state != "---" else "chess-dark"
+        st.markdown(f'<div class="{box_class}">{state_data["meaning"]}</div>', unsafe_allow_html=True)
+
+        st.markdown(f"""
+        <div class="psych-tool-box">
+            <div style="font-weight: 700; color: #0369A1; margin-bottom: 0.35rem;">🧠 ინსტრუმენტი: {state_data["method"]}</div>
+            <div style="font-size: 0.95rem; line-height: 1.5;"><strong>პატარა სვლა:</strong> {state_data["action"]}</div>
+        </div>
+        """, unsafe_allow_html=True)
 
         st.write("")
         if st.button("✅ ამის გაცნობიერება (+10 XP)", key=f"ack_{safe_username}", use_container_width=True):
-            log_text = f"{today_str} | ♟️ {state_choice} ➔ 🛡️ *გაცნობიერებულია*"
+            log_text = f"{today_str} | ♟️ {state_choice} ➔ 🛡️ *გაცნობიერებულია* ({state_data['method'].split('—')[0].strip()})"
             st.session_state.chess_history.append(log_text)
             st.session_state.xp += 10
             st.session_state.stars += 1
@@ -1268,7 +1089,7 @@ with tab3:
             scroll_to_top()
             st.rerun()
     else:
-        st.info("აირჩიე მდგომარეობა ზემოთ, რომ ნახო განმარტება.")
+        st.info("აირჩიე მდგომარეობა ზემოთ, რომ ნახო განმარტება და ფსიქოლოგიური სვლა.")
 
     st.divider()
     st.subheader("📜 შინაგანი ბრძოლების & ნათელი დღეების ისტორია")
