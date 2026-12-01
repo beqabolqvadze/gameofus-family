@@ -216,6 +216,27 @@ def inject_custom_css():
             font-weight: 500;
             margin-bottom: 1.2rem;
         }}
+        .tale-reader-box {{
+            background: linear-gradient(180deg, #FFFDF7 0%, #FFFBEB 100%);
+            border: 1px solid #FDE68A;
+            border-left: 5px solid #D97706;
+            border-radius: 16px;
+            padding: 1.1rem 1.25rem;
+            margin-top: 0.6rem;
+            max-height: 290px;
+            overflow-y: auto;
+            color: #292524;
+            font-size: 0.96rem;
+            line-height: 1.75;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.06);
+        }}
+        @media (max-width: 768px) {{
+            .tale-reader-box {{
+                max-height: 250px;
+                padding: 0.95rem 1.05rem;
+                font-size: 0.93rem;
+            }}
+        }}
     </style>
     """, unsafe_allow_html=True)
 
@@ -441,6 +462,17 @@ FAIRY_TALES = {
     მან მიხვდა, რომ გმირობა არ ნიშნავს ყოველთვის ბრძოლას. ზოგჯერ გმირობა ნიშნავს, რომ იყო საკმარისად მამაცი და აღიარო, რომ შენც ადამიანი ხარ.
     """
 }
+
+def format_tale_html(raw_text):
+    paragraphs = [p.strip() for p in raw_text.strip().split("\n\n") if p.strip()]
+    html_parts = []
+    for p in paragraphs:
+        clean_p = p.replace("**", "")
+        if paragraphs.index(p) == 0:
+            html_parts.append(f'<div style="font-weight: 700; color: #92400E; font-size: 1.04rem; margin-bottom: 0.65rem;">{clean_p}</div>')
+        else:
+            html_parts.append(f'<p style="margin: 0 0 0.7rem 0;">{clean_p}</p>')
+    return "".join(html_parts)
 
 # ==========================================
 # ♟️ შინაგანი ჭადრაკის მდგომარეობები და ფსიქოლოგიური სვლები
@@ -972,7 +1004,7 @@ with tab2:
     st.divider()
 
     st.subheader("📖 ზღაპრების ბიბლიოთეკა")
-    st.markdown("აირჩიეთ ზღაპარი წასაკითხად (თქვენთვის ან ბავშვისთვის):")
+    st.caption("მშვიდი საკითხავი სივრცე — გამოკვეთილი ჩარჩოთი, ზედმეტი სიმაღლის გარეშე.")
 
     selected_tale = st.selectbox(
         "აირჩიე ზღაპარი:",
@@ -981,7 +1013,10 @@ with tab2:
     )
 
     if selected_tale:
-        st.markdown(FAIRY_TALES[selected_tale])
+        st.markdown(
+            f'<div class="tale-reader-box">{format_tale_html(FAIRY_TALES[selected_tale])}</div>',
+            unsafe_allow_html=True
+        )
 
     st.divider()
 
