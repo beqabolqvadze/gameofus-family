@@ -4,6 +4,7 @@ import json
 import os
 import random
 import copy
+import base64
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -21,21 +22,72 @@ st.set_page_config(
 )
 
 # ==========================================
+# 🖼️ მთავარი გვერდის ნახატის ჩატვირთვა
+# ==========================================
+HERO_IMAGE_PATH = "hero_bg.jpg"  # ჩააგდე სურათი ამ სახელით აპლიკაციის საქაღალდეში
+
+def get_base64_image(image_path):
+    if os.path.exists(image_path):
+        with open(image_path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode()
+    return None
+
+# ==========================================
 # 🎨 თანამედროვე, სუფთა და თბილი CSS დიზაინი
 # ==========================================
 def inject_custom_css():
-    st.markdown("""
+    img_base64 = get_base64_image(HERO_IMAGE_PATH)
+    
+    if img_base64:
+        banner_css = f"""
+        .hero-banner {{
+            width: 100%;
+            height: 155px;
+            background-image: linear-gradient(to bottom, rgba(250, 249, 246, 0.08), rgba(250, 249, 246, 0.45)), url("data:image/jpeg;base64,{img_base64}");
+            background-size: cover;
+            background-position: center;
+            border-radius: 18px;
+            margin-bottom: 0.9rem;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            border: 1px solid #E5E0D8;
+        }}
+        @media (max-width: 768px) {{
+            .hero-banner {{
+                height: 125px;
+                margin-bottom: 0.7rem;
+            }}
+        }}
+        """
+    else:
+        banner_css = """
+        .hero-banner {
+            display: none;
+        }
+        """
+
+    st.markdown(f"""
     <style>
-        .stApp {
+        .stApp {{
             background-color: #FAF9F6;
             color: #2C3E50;
-        }
-        h1, h2, h3 {
+        }}
+        /* ზედა ცარიელი სივრცის ოპტიმიზაცია, რომ ბანერი და სათაური იდეალურად ჩაჯდეს */
+        .block-container {{
+            padding-top: 2.3rem !important;
+            padding-bottom: 2rem !important;
+        }}
+        @media (max-width: 768px) {{
+            .block-container {{
+                padding-top: 2.6rem !important;
+            }}
+        }}
+        {banner_css}
+        h1, h2, h3 {{
             color: #1E293B !important;
             font-weight: 700 !important;
             letter-spacing: -0.02em;
-        }
-        .game-card {
+        }}
+        .game-card {{
             background-color: #FFFFFF;
             padding: 1.25rem 1.5rem;
             border-radius: 16px;
@@ -43,12 +95,12 @@ def inject_custom_css():
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
             margin-bottom: 1rem;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .game-card:hover {
+        }}
+        .game-card:hover {{
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
-        }
-        .hero-stats {
+        }}
+        .hero-stats {{
             display: flex;
             justify-content: space-around;
             align-items: center;
@@ -58,89 +110,89 @@ def inject_custom_css():
             padding: 1rem;
             margin-bottom: 1.2rem;
             text-align: center;
-        }
-        .stat-item {
+        }}
+        .stat-item {{
             display: flex;
             flex-direction: column;
-        }
-        .stat-val {
+        }}
+        .stat-val {{
             font-size: 1.4rem;
             font-weight: 800;
             color: #B45309;
-        }
-        .stat-lbl {
+        }}
+        .stat-lbl {{
             font-size: 0.85rem;
             color: #78350F;
             font-weight: 500;
-        }
-        .medallion-box {
+        }}
+        .medallion-box {{
             text-align: center;
             padding: 1.8rem 1.5rem;
             border-radius: 20px;
             margin: 1rem 0;
-        }
-        .medallion-front {
+        }}
+        .medallion-front {{
             background: linear-gradient(135deg, #FFFDF7 0%, #FEF3C7 100%);
             border: 2px solid #F59E0B;
             box-shadow: 0 8px 20px rgba(245, 158, 11, 0.12);
-        }
-        .medallion-back {
+        }}
+        .medallion-back {{
             background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
             border: 2px solid #10B981;
             box-shadow: 0 8px 20px rgba(16, 185, 129, 0.12);
-        }
-        .medallion-title {
+        }}
+        .medallion-title {{
             font-size: 1.25rem;
             font-weight: 700;
             margin-bottom: 0.5rem;
-        }
-        .medallion-text {
+        }}
+        .medallion-text {{
             font-size: 1rem;
             color: #374151;
             font-style: italic;
-        }
-        .stButton > button {
+        }}
+        .stButton > button {{
             border-radius: 12px !important;
             font-weight: 600 !important;
             border: 1px solid #E2E8F0 !important;
             padding: 0.45rem 1rem !important;
             transition: all 0.2s ease !important;
-        }
-        .stButton > button:hover {
+        }}
+        .stButton > button:hover {{
             border-color: #CBD5E1 !important;
             background-color: #F8FAFC !important;
             transform: scale(1.01);
-        }
-        .stTabs [data-baseweb="tab-list"] {
+        }}
+        .stTabs [data-baseweb="tab-list"] {{
             gap: 8px;
             background-color: #F1EFEA;
             padding: 6px;
             border-radius: 14px;
-        }
-        .stTabs [data-baseweb="tab"] {
+        }}
+        .stTabs [data-baseweb="tab"] {{
             border-radius: 10px;
             padding: 8px 16px;
             font-weight: 600;
-        }
-        .stTabs [aria-selected="true"] {
+        }}
+        .stTabs [aria-selected="true"] {{
             background-color: #FFFFFF !important;
             box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-        }
-        .chess-green {
+        }}
+        .chess-green {{
             background-color: #F0FDF4;
             border-left: 5px solid #22C55E;
             padding: 1.2rem;
             border-radius: 12px;
             color: #14532D;
-        }
-        .chess-dark {
+        }}
+        .chess-dark {{
             background-color: #FFFBEB;
             border-left: 5px solid #F59E0B;
             padding: 1.2rem;
             border-radius: 12px;
             color: #78350F;
-        }
-        .daily-quote-box {
+        }}
+        .daily-quote-box {{
             background: #FFFBEB;
             border-left: 5px solid #F59E0B;
             padding: 1.2rem;
@@ -150,7 +202,7 @@ def inject_custom_css():
             font-style: italic;
             font-weight: 500;
             margin-bottom: 1.2rem;
-        }
+        }}
     </style>
     """, unsafe_allow_html=True)
 
@@ -787,6 +839,9 @@ def render_medallion(unique_key):
 # ==========================================
 # 7. მთავარი ინტერფეისი
 # ==========================================
+# ნახატის ბანერი ზედა თავისუფალ სივრცეში
+st.markdown('<div class="hero-banner"></div>', unsafe_allow_html=True)
+
 st.title(t("title"))
 st.caption(t("subtitle"))
 
