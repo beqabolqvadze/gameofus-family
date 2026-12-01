@@ -166,20 +166,30 @@ def inject_custom_css():
             background-color: #FFFBEB !important;
             transform: scale(1.01);
         }}
-        .stTabs [data-baseweb="tab-list"] {{
+        div[data-testid="stRadio"] > div[role="radiogroup"] {{
+            display: flex;
+            flex-wrap: wrap;
             gap: 8px;
             background-color: #F7F3E8;
             padding: 6px;
             border-radius: 14px;
         }}
-        .stTabs [data-baseweb="tab"] {{
+        div[data-testid="stRadio"] > div[role="radiogroup"] > label {{
+            flex: 1 1 auto;
+            justify-content: center;
+            background-color: transparent;
             border-radius: 10px;
-            padding: 8px 16px;
+            padding: 8px 14px;
             font-weight: 600;
+            margin: 0 !important;
+            cursor: pointer;
         }}
-        .stTabs [aria-selected="true"] {{
+        div[data-testid="stRadio"] > div[role="radiogroup"] > label[data-checked="true"] {{
             background-color: #FFFFFF !important;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }}
+        div[data-testid="stRadio"] > div[role="radiogroup"] > label > div:first-child {{
+            display: none !important;
         }}
         .chess-green {{
             background-color: #F0FDF4;
@@ -247,16 +257,48 @@ def inject_custom_css():
     """, unsafe_allow_html=True)
 
 def scroll_to_top():
+    st.session_state.force_scroll_top = True
     st.components.v1.html(
         """
         <script>
-            window.parent.scrollTo({top: 0, behavior: 'instant'});
+            try {
+                const doc = window.parent.document;
+                doc.getElementById("page-top")?.scrollIntoView({behavior: "instant", block: "start"});
+                window.parent.scrollTo(0, 0);
+                doc.documentElement.scrollTop = 0;
+                doc.body.scrollTop = 0;
+                const mainSec = doc.querySelector('section[data-testid="stMain"]');
+                if (mainSec) mainSec.scrollTop = 0;
+            } catch (e) {}
         </script>
         """,
         height=0,
     )
 
+def apply_pending_scroll_top():
+    if st.session_state.get("force_scroll_top"):
+        st.session_state.force_scroll_top = False
+        st.components.v1.html(
+            """
+            <script>
+                setTimeout(() => {
+                    try {
+                        const doc = window.parent.document;
+                        doc.getElementById("page-top")?.scrollIntoView({behavior: "instant", block: "start"});
+                        window.parent.scrollTo(0, 0);
+                        doc.documentElement.scrollTop = 0;
+                        doc.body.scrollTop = 0;
+                        const mainSec = doc.querySelector('section[data-testid="stMain"]');
+                        if (mainSec) mainSec.scrollTop = 0;
+                    } catch (e) {}
+                }, 60);
+            </script>
+            """,
+            height=0,
+        )
+
 inject_custom_css()
+st.markdown('<div id="page-top"></div>', unsafe_allow_html=True)
 
 # ==========================================
 # 1. ასაკობრივი მისიების მოდული
@@ -472,6 +514,7 @@ FAIRY_TALES = {
 def render_full_tale_page(tale_title, raw_text, user_key):
     if st.button("← დაბრუნება მენტორის პანელზე", key=f"back_tale_top_{user_key}", use_container_width=True):
         st.session_state.active_tale = None
+        st.session_state.nav_section = "👨‍👩‍👧 მენტორის პანელი"
         scroll_to_top()
         st.rerun()
 
@@ -500,6 +543,7 @@ def render_full_tale_page(tale_title, raw_text, user_key):
 
     if st.button("← დაბრუნება მენტორის პანელზე", key=f"back_tale_bot_{user_key}", use_container_width=True):
         st.session_state.active_tale = None
+        st.session_state.nav_section = "👨‍👩‍👧 მენტორის პანელი"
         scroll_to_top()
         st.rerun()
 
@@ -637,6 +681,8 @@ DEFAULT_REWARDS = [
     {"title": "🎡 კვირას პარკში წასვლა", "cost": 10},
 ]
 
+NAV_SECTIONS = ["👦 გმირის სივრცე", "👨‍👩‍👧 მენტორის პანელი", "♟️ შინაგანი ჭადრაკი"]
+
 def get_defaults():
     return {
         'xp': 0,
@@ -655,7 +701,9 @@ def get_defaults():
         'daily_history': [],
         'medallion_flips': 0,
         'selected_mood_temp': None,
-        'active_tale': None
+        'active_tale': None,
+        'nav_section': NAV_SECTIONS[0],
+        'force_scroll_top': False
     }
 
 for k, v in get_defaults().items():
@@ -786,10 +834,22 @@ else:
     st.title("⭐ GameOfUs: Family Edition")
     st.caption("თამაში ბავშვისთვის • მხარდაჭერა მშობლისთვის • ზრდა ორივესთვის")
 
-    tab1, tab2, tab3 = st.tabs(["👦 გმირის სივრცე", "👨‍👩‍👧 მენტორის პანელი", "♟️ შინაგანი ჭადრაკი"])
+    if st.session_state.get("nav_section") not in NAV_SECTIONS:
+        st.session_state.nav_section = NAV_SECTIONS[0]
 
-    # ---------------- TAB 1: გმირის სივრცე ----------------
-    with tab1:
+    selected_section = st.radio(
+        "განყოფილება",
+        NAV_SECTIONS,
+        index=NAV_SECTIONS.index(st.session_state.nav_section),
+        horizontal=True,
+        label_visibility="collapsed",
+        key=f"nav_radio_{safe_username}"
+    )
+    if selected_section != st.session_state.nav_section:
+        st.session_state.nav_section = selected_section
+
+    # ---------------- გმირის სივრცე ----------------
+    if st.session_state.nav_section == "👦 გმირის სივრცე":
         st.subheader("გამარჯობა, გმირო! 👋")
 
         daily_quotes = [
@@ -947,8 +1007,8 @@ else:
             for req_item in st.session_state.requested_rewards:
                 st.warning(f"🎁 **{req_item}** — მენტორი/მშობელი ამზადებს ამ ჯილდოს!")
 
-    # ---------------- TAB 2: მენტორის პანელი ----------------
-    with tab2:
+    # ---------------- მენტორის პანელი ----------------
+    elif st.session_state.nav_section == "👨‍👩‍👧 მენტორის პანელი":
         st.header("👨‍👩‍👧 მშობლის / მენტორის პანელი")
         col_p1, col_p2, col_p3 = st.columns(3)
         col_p1.metric(label="დონე", value=st.session_state.level)
@@ -1048,6 +1108,7 @@ else:
 
         if st.button("📖 ზღაპრის გახსნა (მთელ გვერდზე)", key=f"open_tale_{safe_username}", use_container_width=True):
             st.session_state.active_tale = selected_tale
+            st.session_state.nav_section = "👨‍👩‍👧 მენტორის პანელი"
             scroll_to_top()
             st.rerun()
 
@@ -1094,8 +1155,8 @@ else:
             scroll_to_top()
             st.rerun()
 
-    # ---------------- TAB 3: შინაგანი ჭადრაკი ----------------
-    with tab3:
+    # ---------------- შინაგანი ჭადრაკი ----------------
+    elif st.session_state.nav_section == "♟️ შინაგანი ჭადრაკი":
         st.header("♟️ შინაგანი ჭადრაკი — დამკვირვებლის პოზიცია")
         st.caption("ნათელი დღეები • კრიზისული გამოწვევები • გააზრებული სვლები • სიმშვიდე")
         st.markdown("> *„თამაში არ მთავრდება გამარჯვებით ან დამარცხებით. თამაში მთავრდება მაშინ, როცა შენ ირჩევ პაუზას, სიმართლეს და შინაგან სიფხიზლეს.“*")
@@ -1166,3 +1227,5 @@ else:
                 st.markdown(f'<div class="game-card" style="padding: 0.8rem 1.2rem;">{history_item}</div>', unsafe_allow_html=True)
         else:
             st.write("ჯერ სვლები არ გაგიკეთებია.")
+
+apply_pending_scroll_top()
