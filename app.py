@@ -33,7 +33,7 @@ def get_base64_image(image_path):
     return None
 
 # ==========================================
-# 🎨 თანამედროვე, სუფთა და თბილი CSS დიზაინი
+# 🎨 ნათელი, თბილი და ჰაეროვანი CSS დიზაინი
 # ==========================================
 def inject_custom_css():
     img_base64 = get_base64_image(HERO_IMAGE_PATH)
@@ -42,19 +42,21 @@ def inject_custom_css():
         banner_css = f"""
         .hero-banner {{
             width: 100%;
-            height: 155px;
-            background-image: linear-gradient(to bottom, rgba(250, 249, 246, 0.08), rgba(250, 249, 246, 0.45)), url("data:image/jpeg;base64,{img_base64}");
+            height: 180px;
+            background-image: linear-gradient(to bottom, rgba(255, 253, 248, 0.04), rgba(255, 253, 248, 0.24)), url("data:image/jpeg;base64,{img_base64}");
             background-size: cover;
-            background-position: center;
+            background-position: center 70%;
+            filter: brightness(1.24) contrast(1.06) saturate(1.2);
             border-radius: 18px;
-            margin-bottom: 0.9rem;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-            border: 1px solid #E5E0D8;
+            margin-bottom: 0.95rem;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.14);
+            border: 1px solid #F3E8C8;
         }}
         @media (max-width: 768px) {{
             .hero-banner {{
-                height: 125px;
-                margin-bottom: 0.7rem;
+                height: 148px;
+                background-position: center 74%;
+                margin-bottom: 0.75rem;
             }}
         }}
         """
@@ -68,8 +70,8 @@ def inject_custom_css():
     st.markdown(f"""
     <style>
         .stApp {{
-            background-color: #FAF9F6;
-            color: #2C3E50;
+            background-color: #FFFDF8;
+            color: #1E293B;
         }}
         /* ზედა ცარიელი სივრცის ოპტიმიზაცია, რომ ბანერი და სათაური იდეალურად ჩაჯდეს */
         .block-container {{
@@ -91,21 +93,21 @@ def inject_custom_css():
             background-color: #FFFFFF;
             padding: 1.25rem 1.5rem;
             border-radius: 16px;
-            border: 1px solid #ECEAE4;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border: 1px solid #F3ECE0;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.05);
             margin-bottom: 1rem;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }}
         .game-card:hover {{
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.10);
         }}
         .hero-stats {{
             display: flex;
             justify-content: space-around;
             align-items: center;
-            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
-            border: 1px solid #FDE68A;
+            background: linear-gradient(135deg, #FFFDF2 0%, #FEF08A 100%);
+            border: 1px solid #FDE047;
             border-radius: 18px;
             padding: 1rem;
             margin-bottom: 1.2rem;
@@ -134,12 +136,12 @@ def inject_custom_css():
         .medallion-front {{
             background: linear-gradient(135deg, #FFFDF7 0%, #FEF3C7 100%);
             border: 2px solid #F59E0B;
-            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.12);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.14);
         }}
         .medallion-back {{
             background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
             border: 2px solid #10B981;
-            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.12);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.14);
         }}
         .medallion-title {{
             font-size: 1.25rem;
@@ -154,18 +156,20 @@ def inject_custom_css():
         .stButton > button {{
             border-radius: 12px !important;
             font-weight: 600 !important;
+            background-color: #FFFFFF !important;
+            color: #1E293B !important;
             border: 1px solid #E2E8F0 !important;
             padding: 0.45rem 1rem !important;
             transition: all 0.2s ease !important;
         }}
         .stButton > button:hover {{
-            border-color: #CBD5E1 !important;
-            background-color: #F8FAFC !important;
+            border-color: #F59E0B !important;
+            background-color: #FFFBEB !important;
             transform: scale(1.01);
         }}
         .stTabs [data-baseweb="tab-list"] {{
             gap: 8px;
-            background-color: #F1EFEA;
+            background-color: #F7F3E8;
             padding: 6px;
             border-radius: 14px;
         }}
@@ -193,10 +197,11 @@ def inject_custom_css():
             color: #78350F;
         }}
         .daily-quote-box {{
-            background: #FFFBEB;
+            background: linear-gradient(135deg, #FFFDF5 0%, #FEF9C3 100%);
+            border: 1px solid #FDE047;
             border-left: 5px solid #F59E0B;
             padding: 1.2rem;
-            border-radius: 12px;
+            border-radius: 14px;
             color: #78350F;
             text-align: center;
             font-style: italic;
