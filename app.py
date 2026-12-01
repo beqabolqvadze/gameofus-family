@@ -42,10 +42,10 @@ def inject_custom_css():
         banner_css = f"""
         .hero-banner {{
             width: 100%;
-            height: 180px;
-            background-image: linear-gradient(to bottom, rgba(255, 253, 248, 0.04), rgba(255, 253, 248, 0.24)), url("data:image/jpeg;base64,{img_base64}");
+            height: 195px;
+            background-image: linear-gradient(to bottom, rgba(255, 253, 248, 0.04), rgba(255, 253, 248, 0.22)), url("data:image/jpeg;base64,{img_base64}");
             background-size: cover;
-            background-position: center 70%;
+            background-position: center 15%;
             filter: brightness(1.24) contrast(1.06) saturate(1.2);
             border-radius: 18px;
             margin-bottom: 0.95rem;
@@ -54,8 +54,8 @@ def inject_custom_css():
         }}
         @media (max-width: 768px) {{
             .hero-banner {{
-                height: 148px;
-                background-position: center 74%;
+                height: 165px;
+                background-position: center 18%;
                 margin-bottom: 0.75rem;
             }}
         }}
