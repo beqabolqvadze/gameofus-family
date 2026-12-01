@@ -216,25 +216,31 @@ def inject_custom_css():
             font-weight: 500;
             margin-bottom: 1.2rem;
         }}
-        .tale-reader-box {{
-            background: linear-gradient(180deg, #FFFDF7 0%, #FFFBEB 100%);
-            border: 1px solid #FDE68A;
-            border-left: 5px solid #D97706;
-            border-radius: 16px;
-            padding: 1.1rem 1.25rem;
-            margin-top: 0.6rem;
-            max-height: 290px;
-            overflow-y: auto;
-            color: #292524;
-            font-size: 0.96rem;
-            line-height: 1.75;
-            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.06);
+        .full-tale-page {{
+            background: #FFFFFF;
+            border: 1px solid #F3ECE0;
+            border-radius: 20px;
+            padding: 1.6rem 1.5rem;
+            margin: 0.8rem 0 1.2rem 0;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.06);
+        }}
+        .tale-stanza {{
+            margin: 0 0 1.1rem 0;
+            font-size: 1.03rem;
+            line-height: 1.85;
+            color: #1E293B;
+            display: block;
+            width: 100%;
         }}
         @media (max-width: 768px) {{
-            .tale-reader-box {{
-                max-height: 250px;
-                padding: 0.95rem 1.05rem;
-                font-size: 0.93rem;
+            .full-tale-page {{
+                padding: 1.2rem 1rem;
+                border-radius: 16px;
+            }}
+            .tale-stanza {{
+                font-size: 0.98rem;
+                line-height: 1.8;
+                margin-bottom: 1rem;
             }}
         }}
     </style>
@@ -463,16 +469,39 @@ FAIRY_TALES = {
     """
 }
 
-def format_tale_html(raw_text):
-    paragraphs = [p.strip() for p in raw_text.strip().split("\n\n") if p.strip()]
-    html_parts = []
-    for p in paragraphs:
-        clean_p = p.replace("**", "")
-        if paragraphs.index(p) == 0:
-            html_parts.append(f'<div style="font-weight: 700; color: #92400E; font-size: 1.04rem; margin-bottom: 0.65rem;">{clean_p}</div>')
+def render_full_tale_page(tale_title, raw_text, user_key):
+    if st.button("← დაბრუნება მენტორის პანელზე", key=f"back_tale_top_{user_key}", use_container_width=True):
+        st.session_state.active_tale = None
+        scroll_to_top()
+        st.rerun()
+
+    cleaned = (
+        raw_text.replace("</div>", "\n")
+        .replace('<p style="margin: 0 0 0.7rem 0;">', "\n")
+        .replace('<p class="tale-stanza">', "\n")
+        .replace("</p>", "\n")
+        .replace("**", "")
+    )
+    stanzas = [line.strip() for line in cleaned.split("\n") if line.strip()]
+
+    stanza_html = []
+    for idx, stanza in enumerate(stanzas):
+        if idx == 0:
+            stanza_html.append(
+                f'<div style="font-weight: 800; color: #92400E; font-size: 1.22rem; margin-bottom: 1.15rem; padding-bottom: 0.6rem; border-bottom: 1px solid #FDE68A;">{stanza}</div>'
+            )
         else:
-            html_parts.append(f'<p style="margin: 0 0 0.7rem 0;">{clean_p}</p>')
-    return "".join(html_parts)
+            stanza_html.append(f'<p class="tale-stanza">{stanza}</p>')
+
+    st.markdown(
+        f'<div class="full-tale-page">{"".join(stanza_html)}</div>',
+        unsafe_allow_html=True
+    )
+
+    if st.button("← დაბრუნება მენტორის პანელზე", key=f"back_tale_bot_{user_key}", use_container_width=True):
+        st.session_state.active_tale = None
+        scroll_to_top()
+        st.rerun()
 
 # ==========================================
 # ♟️ შინაგანი ჭადრაკის მდგომარეობები და ფსიქოლოგიური სვლები
@@ -625,7 +654,8 @@ def get_defaults():
         'chess_history': [],
         'daily_history': [],
         'medallion_flips': 0,
-        'selected_mood_temp': None
+        'selected_mood_temp': None,
+        'active_tale': None
     }
 
 for k, v in get_defaults().items():
@@ -745,391 +775,394 @@ def render_medallion(unique_key):
             st.rerun()
 
 # ==========================================
-# 6. მთავარი ინტერფეისი
+# 6. მთავარი ინტერფეისი ან სრული ზღაპრის გვერდი
 # ==========================================
-st.markdown('<div class="hero-banner"></div>', unsafe_allow_html=True)
+if st.session_state.get("active_tale") in FAIRY_TALES:
+    tale_name = st.session_state["active_tale"]
+    render_full_tale_page(tale_name, FAIRY_TALES[tale_name], safe_username)
+else:
+    st.markdown('<div class="hero-banner"></div>', unsafe_allow_html=True)
 
-st.title("⭐ GameOfUs: Family Edition")
-st.caption("თამაში ბავშვისთვის • მხარდაჭერა მშობლისთვის • ზრდა ორივესთვის")
+    st.title("⭐ GameOfUs: Family Edition")
+    st.caption("თამაში ბავშვისთვის • მხარდაჭერა მშობლისთვის • ზრდა ორივესთვის")
 
-tab1, tab2, tab3 = st.tabs(["👦 გმირის სივრცე", "👨‍👩‍👧 მენტორის პანელი", "♟️ შინაგანი ჭადრაკი"])
+    tab1, tab2, tab3 = st.tabs(["👦 გმირის სივრცე", "👨‍👩‍👧 მენტორის პანელი", "♟️ შინაგანი ჭადრაკი"])
 
-# ---------------- TAB 1: გმირის სივრცე ----------------
-with tab1:
-    st.subheader("გამარჯობა, გმირო! 👋")
+    # ---------------- TAB 1: გმირის სივრცე ----------------
+    with tab1:
+        st.subheader("გამარჯობა, გმირო! 👋")
 
-    daily_quotes = [
-        "მე არ ვარ ჩემი ჩავარდნა. მე ვარ ჩემი ადგომა.",
-        "როცა ტვინი გეუბნება, რომ მარტო ხარ, გაიხსენე, რომ სადღაც არის ვიღაც, ვისაც შენი იმედი აქვს.",
-        "სიმშვიდე არ ნიშნავს იმას, რომ ყველაფერი სრულყოფილია. სიმშვიდე ნიშნავს იმას, რომ შენ აღარ ებრძვი იმას, რაც არის.",
-        "ეკლებზე სიარული რთულია, მაგრამ სწორედ ის გაძლევს ძალას, რომ ფეხზე მტკიცედ დადგე.",
-        "არ არის სავალდებულო სივრცე ცარიელი იყოს. ზოგჯერ სიცარიელე ნიშნავს, რომ შენ არ ხარ დაკავებული ცუდი აზრებით.",
-        "ადამიანი არის ცენტრი. იარაღი ემსახურება ადამიანს.",
-        "ზოგჯერ უბრალოდ ყოფნა საკმარისია. არ არის საჭირო ყოველთვის ბრძოლა.",
-        "მთავარია, რომ მინუსში არ გადავიდე. მინუსი მხოლოდ სულიერი სიკვდილია.",
-        "შენ ხარ ვარსკვლავი. არავინ არ გაძლევს უფლებას, რომ ჩაქრე.",
-        "რაც არ უნდა რთული იყოს, ესეც გაივლის."
-    ]
-    quote_of_the_day = random.choice(daily_quotes)
-    st.markdown(f"""
-    <div class="daily-quote-box">
-        💡 "{quote_of_the_day}"
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown(f"""
-    <div class="hero-stats">
-        <div class="stat-item">
-            <span class="stat-val">{st.session_state.stars} ⭐</span>
-            <span class="stat-lbl">ვარსკვლავები</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-val">Lvl {st.session_state.level}</span>
-            <span class="stat-lbl">დონე</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-val">{st.session_state.xp} / 100</span>
-            <span class="stat-lbl">XP პროგრესი</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-val">{st.session_state.energy}/10 ⚡</span>
-            <span class="stat-lbl">ენერგია</span>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.progress(st.session_state.xp / 100)
-
-    col1, col2 = st.columns(2)
-    with col1:
-        if st.button("🔋 მომატება (+2)", key=f"en_plus_{safe_username}", use_container_width=True):
-            st.session_state.energy = min(10, st.session_state.energy + 2)
-            save_user_data()
-            scroll_to_top()
-            st.rerun()
-    with col2:
-        if st.button("🪫 დავიღალე (-2)", key=f"en_minus_{safe_username}", use_container_width=True):
-            st.session_state.energy = max(1, st.session_state.energy - 2)
-            save_user_data()
-            scroll_to_top()
-            st.rerun()
-
-    st.write("")
-    render_medallion(f"med_child_{safe_username}")
-    st.divider()
-
-    st.subheader("💭 როგორ გრძნობ თავს დღეს?")
-    col_e1, col_e2, col_e3, col_e4, col_e5 = st.columns(5)
-    if col_e1.button("😃", key=f"m1_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😃 მხიარული"
-    if col_e2.button("🧘", key=f"m2_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "🧘 მშვიდი"
-    if col_e3.button("😴", key=f"m3_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😴 დაღლილი"
-    if col_e4.button("😔", key=f"m4_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😔 მოწყენილი"
-    if col_e5.button("😡", key=f"m5_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😡 გაბრაზებული"
-
-    if st.session_state.selected_mood_temp:
-        st.caption(f"არჩეული განწყობა: **{st.session_state.selected_mood_temp}**")
-
-    mood_note = st.text_input("დაამატე პატარა ჩანაწერი შენს ემოციაზე (არასავალდებულო):", key=f"mood_note_{safe_username}")
-    if st.button("💾 ემოციის შენახვა", key=f"save_mood_{safe_username}"):
-        chosen = st.session_state.selected_mood_temp
-        if chosen or mood_note:
-            entry = f"{today_str} | {chosen if chosen else '📝'} {mood_note}"
-            st.session_state.mood_logs.append(entry)
-            st.session_state.selected_mood_temp = None
-            save_user_data()
-            st.success("ემოცია ჩაინიშნა და შეინახა თვის არქივში! 🌿")
-
-    st.divider()
-
-    st.subheader("🌊 Urge Surfing — იმპულსის ტალღა")
-    if st.button("⏱️ ტალღის გადაგორება (10 წამიანი პაუზა)", key=f"urge_btn_{safe_username}", use_container_width=True):
-        with st.spinner("ტალღა გადადის... ისუნთქე ღრმად... 🌬️"):
-            time.sleep(10)
-        st.success("✅ ყოჩაღ! ტალღამ ჩაიარა!")
-        st.session_state.xp += 15
-        st.session_state.stars += 1
-        save_user_data()
-        st.balloons()
-
-    st.divider()
-
-    st.subheader(f"📋 დღევანდელი მისიები ({today_str})")
-    current_missions = AgeBasedMissions.get_missions_for_age(st.session_state.age) + st.session_state.custom_missions
-
-    for m in current_missions:
-        is_done = m['id'] in st.session_state.completed_missions
+        daily_quotes = [
+            "მე არ ვარ ჩემი ჩავარდნა. მე ვარ ჩემი ადგომა.",
+            "როცა ტვინი გეუბნება, რომ მარტო ხარ, გაიხსენე, რომ სადღაც არის ვიღაც, ვისაც შენი იმედი აქვს.",
+            "სიმშვიდე არ ნიშნავს იმას, რომ ყველაფერი სრულყოფილია. სიმშვიდე ნიშნავს იმას, რომ შენ აღარ ებრძვი იმას, რაც არის.",
+            "ეკლებზე სიარული რთულია, მაგრამ სწორედ ის გაძლევს ძალას, რომ ფეხზე მტკიცედ დადგე.",
+            "არ არის სავალდებულო სივრცე ცარიელი იყოს. ზოგჯერ სიცარიელე ნიშნავს, რომ შენ არ ხარ დაკავებული ცუდი აზრებით.",
+            "ადამიანი არის ცენტრი. იარაღი ემსახურება ადამიანს.",
+            "ზოგჯერ უბრალოდ ყოფნა საკმარისია. არ არის საჭირო ყოველთვის ბრძოლა.",
+            "მთავარია, რომ მინუსში არ გადავიდე. მინუსი მხოლოდ სულიერი სიკვდილია.",
+            "შენ ხარ ვარსკვლავი. არავინ არ გაძლევს უფლებას, რომ ჩაქრე.",
+            "რაც არ უნდა რთული იყოს, ესეც გაივლის."
+        ]
+        quote_of_the_day = random.choice(daily_quotes)
         st.markdown(f"""
-        <div class="game-card" style="opacity: {'0.65' if is_done else '1'};">
-            <div style="font-size: 1.05rem; font-weight: 700;">{m['title']}</div>
-            <div style="font-size: 0.9rem; color: #64748B; margin-top: 4px;">{m['desc']}</div>
+        <div class="daily-quote-box">
+            💡 "{quote_of_the_day}"
         </div>
         """, unsafe_allow_html=True)
 
-        if is_done:
-            st.success("✅ შესრულებულია")
+        st.markdown(f"""
+        <div class="hero-stats">
+            <div class="stat-item">
+                <span class="stat-val">{st.session_state.stars} ⭐</span>
+                <span class="stat-lbl">ვარსკვლავები</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-val">Lvl {st.session_state.level}</span>
+                <span class="stat-lbl">დონე</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-val">{st.session_state.xp} / 100</span>
+                <span class="stat-lbl">XP პროგრესი</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-val">{st.session_state.energy}/10 ⚡</span>
+                <span class="stat-lbl">ენერგია</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.progress(st.session_state.xp / 100)
+
+        col1, col2 = st.columns(2)
+        with col1:
+            if st.button("🔋 მომატება (+2)", key=f"en_plus_{safe_username}", use_container_width=True):
+                st.session_state.energy = min(10, st.session_state.energy + 2)
+                save_user_data()
+                scroll_to_top()
+                st.rerun()
+        with col2:
+            if st.button("🪫 დავიღალე (-2)", key=f"en_minus_{safe_username}", use_container_width=True):
+                st.session_state.energy = max(1, st.session_state.energy - 2)
+                save_user_data()
+                scroll_to_top()
+                st.rerun()
+
+        st.write("")
+        render_medallion(f"med_child_{safe_username}")
+        st.divider()
+
+        st.subheader("💭 როგორ გრძნობ თავს დღეს?")
+        col_e1, col_e2, col_e3, col_e4, col_e5 = st.columns(5)
+        if col_e1.button("😃", key=f"m1_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😃 მხიარული"
+        if col_e2.button("🧘", key=f"m2_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "🧘 მშვიდი"
+        if col_e3.button("😴", key=f"m3_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😴 დაღლილი"
+        if col_e4.button("😔", key=f"m4_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😔 მოწყენილი"
+        if col_e5.button("😡", key=f"m5_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😡 გაბრაზებული"
+
+        if st.session_state.selected_mood_temp:
+            st.caption(f"არჩეული განწყობა: **{st.session_state.selected_mood_temp}**")
+
+        mood_note = st.text_input("დაამატე პატარა ჩანაწერი შენს ემოციაზე (არასავალდებულო):", key=f"mood_note_{safe_username}")
+        if st.button("💾 ემოციის შენახვა", key=f"save_mood_{safe_username}"):
+            chosen = st.session_state.selected_mood_temp
+            if chosen or mood_note:
+                entry = f"{today_str} | {chosen if chosen else '📝'} {mood_note}"
+                st.session_state.mood_logs.append(entry)
+                st.session_state.selected_mood_temp = None
+                save_user_data()
+                st.success("ემოცია ჩაინიშნა და შეინახა თვის არქივში! 🌿")
+
+        st.divider()
+
+        st.subheader("🌊 Urge Surfing — იმპულსის ტალღა")
+        if st.button("⏱️ ტალღის გადაგორება (10 წამიანი პაუზა)", key=f"urge_btn_{safe_username}", use_container_width=True):
+            with st.spinner("ტალღა გადადის... ისუნთქე ღრმად... 🌬️"):
+                time.sleep(10)
+            st.success("✅ ყოჩაღ! ტალღამ ჩაიარა!")
+            st.session_state.xp += 15
+            st.session_state.stars += 1
+            save_user_data()
+            st.balloons()
+
+        st.divider()
+
+        st.subheader(f"📋 დღევანდელი მისიები ({today_str})")
+        current_missions = AgeBasedMissions.get_missions_for_age(st.session_state.age) + st.session_state.custom_missions
+
+        for m in current_missions:
+            is_done = m['id'] in st.session_state.completed_missions
+            st.markdown(f"""
+            <div class="game-card" style="opacity: {'0.65' if is_done else '1'};">
+                <div style="font-size: 1.05rem; font-weight: 700;">{m['title']}</div>
+                <div style="font-size: 0.9rem; color: #64748B; margin-top: 4px;">{m['desc']}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            if is_done:
+                st.success("✅ შესრულებულია")
+            else:
+                if st.button(f"შესრულება (+20 XP | +1 ⭐)", key=f"do_{m['id']}_{safe_username}"):
+                    st.session_state.completed_missions.add(m['id'])
+                    st.session_state.xp += 20
+                    st.session_state.stars += 1
+                    if st.session_state.xp >= 100:
+                        st.session_state.level += 1
+                        st.session_state.xp -= 100
+                    save_user_data()
+                    scroll_to_top()
+                    st.rerun()
+
+        st.divider()
+
+        st.subheader("🎁 ჯილდოების მაღაზია")
+        weekday = get_now().weekday()
+        is_weekend_window = weekday in [4, 5, 6]
+        if not is_weekend_window:
+            st.info("🔒 ჯილდოების განაღდება შესაძლებელია პარასკევიდან კვირის ჩათვლით! ახლა დააგროვე ვარსკვლავები. ✨")
+
+        for idx, r in enumerate(st.session_state.rewards):
+            st.markdown(f"""
+            <div class="game-card" style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: 600;">{r['title']}</span>
+                <span style="background: #FEF3C7; color: #B45309; padding: 4px 10px; border-radius: 20px; font-weight: 700;">{r['cost']} ⭐</span>
+            </div>
+            """, unsafe_allow_html=True)
+            if is_weekend_window:
+                if st.button("მიღება", key=f"req_{idx}_{safe_username}"):
+                    if st.session_state.stars >= r['cost']:
+                        st.session_state.stars -= r['cost']
+                        st.session_state.requested_rewards.append(r['title'])
+                        save_user_data()
+                        st.success("🎉 მოთხოვნა გაიგზავნა!")
+                        scroll_to_top()
+                        st.rerun()
+                    else:
+                        st.error("არ გყოფნის ვარსკვლავები!")
+            else:
+                st.button("🔒 ჩაკეტილია", key=f"req_dis_{idx}_{safe_username}", disabled=True)
+
+        if st.session_state.requested_rewards:
+            st.subheader("⏳ შენი მომლოდინე ჯილდოები")
+            for req_item in st.session_state.requested_rewards:
+                st.warning(f"🎁 **{req_item}** — მენტორი/მშობელი ამზადებს ამ ჯილდოს!")
+
+    # ---------------- TAB 2: მენტორის პანელი ----------------
+    with tab2:
+        st.header("👨‍👩‍👧 მშობლის / მენტორის პანელი")
+        col_p1, col_p2, col_p3 = st.columns(3)
+        col_p1.metric(label="დონე", value=st.session_state.level)
+        col_p2.metric(label="XP პროგრესი", value=f"{st.session_state.xp} / 100")
+        col_p3.metric(label="ვარსკვლავები", value=st.session_state.stars)
+
+        st.divider()
+        render_medallion(f"med_parent_{safe_username}")
+        st.divider()
+
+        st.subheader("⭐ ბონუს ვარსკვლავის გაჩუქება")
+        col_b1, col_b2, col_b3 = st.columns(3)
+        with col_b1:
+            if st.button("➕ 1 ⭐", key=f"b1_{safe_username}", use_container_width=True):
+                st.session_state.stars += 1
+                save_user_data()
+                scroll_to_top()
+                st.rerun()
+        with col_b2:
+            if st.button("➕ 3 ⭐", key=f"b3_{safe_username}", use_container_width=True):
+                st.session_state.stars += 3
+                save_user_data()
+                scroll_to_top()
+                st.rerun()
+        with col_b3:
+            if st.button("➕ 5 ⭐", key=f"b5_{safe_username}", use_container_width=True):
+                st.session_state.stars += 5
+                save_user_data()
+                scroll_to_top()
+                st.rerun()
+
+        st.divider()
+
+        st.subheader("🎁 მოთხოვნილი ჯილდოები (შესასრულებელი)")
+        if not st.session_state.requested_rewards:
+            st.write("🎉 მომლოდინე ჯილდოები არ არის.")
         else:
-            if st.button(f"შესრულება (+20 XP | +1 ⭐)", key=f"do_{m['id']}_{safe_username}"):
-                st.session_state.completed_missions.add(m['id'])
-                st.session_state.xp += 20
+            for idx, req_title in enumerate(st.session_state.requested_rewards):
+                col_req1, col_req2, col_req3 = st.columns([2, 1, 1])
+                with col_req1:
+                    st.markdown(f"👉 **{req_title}**")
+                with col_req2:
+                    if st.button("✅ შესრულდა", key=f"done_{idx}_{safe_username}"):
+                        st.session_state.requested_rewards.pop(idx)
+                        save_user_data()
+                        scroll_to_top()
+                        st.rerun()
+                with col_req3:
+                    if st.button("⚠️ ვერ ვასრულებ", key=f"fail_{idx}_{safe_username}"):
+                        st.session_state.requested_rewards.pop(idx)
+                        st.session_state.stars += 2
+                        st.session_state.parent_penalties += 1
+                        save_user_data()
+                        scroll_to_top()
+                        st.rerun()
+
+        st.divider()
+
+        st.subheader("📜 ემოციების და პროგრესის სრული არქივი (თვის შეჯამება)")
+        all_moods = st.session_state.mood_logs
+        if all_moods:
+            st.markdown(f"📊 სულ შენახულია **{len(all_moods)}** ემოციის ჩანაწერი.")
+
+            items_per_page = 5
+            total_pages = max(1, (len(all_moods) + items_per_page - 1) // items_per_page)
+
+            if total_pages > 1:
+                page_num = st.slider("📄 აირჩიეთ არქივის გვერდი:", min_value=1, max_value=total_pages, value=1, key=f"mood_page_{safe_username}")
+            else:
+                page_num = 1
+
+            start_idx = (page_num - 1) * items_per_page
+            end_idx = start_idx + items_per_page
+            current_page_items = list(reversed(all_moods))[start_idx:end_idx]
+
+            st.markdown(f"*(გვერდი {page_num} / {total_pages})*")
+            for log in current_page_items:
+                st.markdown(f'<div class="game-card" style="padding: 0.7rem 1rem; margin-bottom: 0.5rem;">• {log}</div>', unsafe_allow_html=True)
+        else:
+            st.write("ჯერ ჩანაწერები არ არის.")
+
+        if st.session_state.daily_history:
+            st.markdown("#### 🗓️ წარსული დღიური შეჯამებები:")
+            for day_item in reversed(st.session_state.daily_history[-7:]):
+                st.info(day_item)
+
+        st.divider()
+
+        st.subheader("📖 ზღაპრების ბიბლიოთეკა")
+        st.caption("აირჩიე ზღაპარი და გახსენი მთელ გვერდზე, მშვიდ საკითხავ სივრცეში.")
+
+        selected_tale = st.selectbox(
+            "აირჩიე ზღაპარი:",
+            list(FAIRY_TALES.keys()),
+            key=f"tale_select_{safe_username}"
+        )
+
+        if st.button("📖 ზღაპრის გახსნა (მთელ გვერდზე)", key=f"open_tale_{safe_username}", use_container_width=True):
+            st.session_state.active_tale = selected_tale
+            scroll_to_top()
+            st.rerun()
+
+        st.divider()
+
+        st.subheader("📋 მისიების მართვა (დამატება / წაშლა)")
+        all_current_missions = AgeBasedMissions.get_missions_for_age(st.session_state.age) + st.session_state.custom_missions
+
+        for m in all_current_missions:
+            col_m1, col_m2 = st.columns([3, 1])
+            with col_m1:
+                st.markdown(f"**{m['title']}** — *{m['desc']}*")
+            with col_m2:
+                if m['id'].startswith("custom_"):
+                    if st.button("🗑️ წაშლა", key=f"del_m_{m['id']}_{safe_username}"):
+                        st.session_state.custom_missions = [cm for cm in st.session_state.custom_missions if cm['id'] != m['id']]
+                        if m['id'] in st.session_state.completed_missions:
+                            st.session_state.completed_missions.remove(m['id'])
+                        save_user_data()
+                        st.success("მისია წაიშალა!")
+                        scroll_to_top()
+                        st.rerun()
+                else:
+                    st.caption("საბაზისო მისია")
+
+        st.write("")
+        new_m_title = st.text_input("მისიის სათაური:", key=f"new_title_{safe_username}")
+        new_m_desc = st.text_input("აღწერა:", key=f"new_desc_{safe_username}")
+        if st.button("➕ მისიის დამატება", key=f"add_btn_{safe_username}"):
+            if new_m_title and new_m_desc:
+                new_id = f"custom_{int(get_now().timestamp())}"
+                st.session_state.custom_missions.append({"title": new_m_title, "desc": new_m_desc, "id": new_id})
+                save_user_data()
+                st.success("მისია დაემატა!")
+                scroll_to_top()
+                st.rerun()
+
+        st.divider()
+
+        if st.button("🔄 დღის გადატვირთვა", key=f"reset_btn_{safe_username}"):
+            st.session_state.completed_missions.clear()
+            save_user_data()
+            st.success("დღიური მისიები განახლდა!")
+            scroll_to_top()
+            st.rerun()
+
+    # ---------------- TAB 3: შინაგანი ჭადრაკი ----------------
+    with tab3:
+        st.header("♟️ შინაგანი ჭადრაკი — დამკვირვებლის პოზიცია")
+        st.caption("ნათელი დღეები • კრიზისული გამოწვევები • გააზრებული სვლები • სიმშვიდე")
+        st.markdown("> *„თამაში არ მთავრდება გამარჯვებით ან დამარცხებით. თამაში მთავრდება მაშინ, როცა შენ ირჩევ პაუზას, სიმართლეს და შინაგან სიფხიზლეს.“*")
+        st.divider()
+
+        st.subheader("1. 🧭 აირჩიე შენი მიმდინარე სამყარო:")
+
+        col_state1, col_state2 = st.columns(2)
+
+        with col_state1:
+            green_state = st.selectbox(
+                "🌿 ნათელი დღეები",
+                ["---"] + list(CHESS_STATES["green"].keys()),
+                key=f"green_state_{safe_username}"
+            )
+
+        with col_state2:
+            dark_state = st.selectbox(
+                "🌑 რთული დღეები",
+                ["---"] + list(CHESS_STATES["dark"].keys()),
+                key=f"dark_state_{safe_username}"
+            )
+
+        state_choice = None
+        state_data = None
+        if green_state != "---":
+            state_choice = f"🟢 {green_state}"
+            state_data = CHESS_STATES["green"][green_state]
+        elif dark_state != "---":
+            state_choice = f"🌑 {dark_state}"
+            state_data = CHESS_STATES["dark"][dark_state]
+
+        st.divider()
+
+        if state_choice and state_data:
+            st.subheader("🛡️ შენი განმარტება და ფსიქოლოგიური სვლა:")
+
+            box_class = "chess-green" if green_state != "---" else "chess-dark"
+            st.markdown(f'<div class="{box_class}">{state_data["meaning"]}</div>', unsafe_allow_html=True)
+
+            st.markdown(f"""
+            <div class="psych-tool-box">
+                <div style="font-weight: 700; color: #0369A1; margin-bottom: 0.35rem;">🧠 ინსტრუმენტი: {state_data["method"]}</div>
+                <div style="font-size: 0.95rem; line-height: 1.5;"><strong>პატარა სვლა:</strong> {state_data["action"]}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            st.write("")
+            if st.button("✅ ამის გაცნობიერება (+10 XP)", key=f"ack_{safe_username}", use_container_width=True):
+                log_text = f"{today_str} | ♟️ {state_choice} ➔ 🛡️ *გაცნობიერებულია* ({state_data['method'].split('—')[0].strip()})"
+                st.session_state.chess_history.append(log_text)
+                st.session_state.xp += 10
                 st.session_state.stars += 1
                 if st.session_state.xp >= 100:
                     st.session_state.level += 1
                     st.session_state.xp -= 100
                 save_user_data()
+                st.balloons()
                 scroll_to_top()
                 st.rerun()
-
-    st.divider()
-
-    st.subheader("🎁 ჯილდოების მაღაზია")
-    weekday = get_now().weekday()
-    is_weekend_window = weekday in [4, 5, 6]
-    if not is_weekend_window:
-        st.info("🔒 ჯილდოების განაღდება შესაძლებელია პარასკევიდან კვირის ჩათვლით! ახლა დააგროვე ვარსკვლავები. ✨")
-
-    for idx, r in enumerate(st.session_state.rewards):
-        st.markdown(f"""
-        <div class="game-card" style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-weight: 600;">{r['title']}</span>
-            <span style="background: #FEF3C7; color: #B45309; padding: 4px 10px; border-radius: 20px; font-weight: 700;">{r['cost']} ⭐</span>
-        </div>
-        """, unsafe_allow_html=True)
-        if is_weekend_window:
-            if st.button("მიღება", key=f"req_{idx}_{safe_username}"):
-                if st.session_state.stars >= r['cost']:
-                    st.session_state.stars -= r['cost']
-                    st.session_state.requested_rewards.append(r['title'])
-                    save_user_data()
-                    st.success("🎉 მოთხოვნა გაიგზავნა!")
-                    scroll_to_top()
-                    st.rerun()
-                else:
-                    st.error("არ გყოფნის ვარსკვლავები!")
         else:
-            st.button("🔒 ჩაკეტილია", key=f"req_dis_{idx}_{safe_username}", disabled=True)
+            st.info("აირჩიე მდგომარეობა ზემოთ, რომ ნახო განმარტება და ფსიქოლოგიური სვლა.")
 
-    if st.session_state.requested_rewards:
-        st.subheader("⏳ შენი მომლოდინე ჯილდოები")
-        for req_item in st.session_state.requested_rewards:
-            st.warning(f"🎁 **{req_item}** — მენტორი/მშობელი ამზადებს ამ ჯილდოს!")
-
-# ---------------- TAB 2: მენტორის პანელი ----------------
-with tab2:
-    st.header("👨‍👩‍👧 მშობლის / მენტორის პანელი")
-    col_p1, col_p2, col_p3 = st.columns(3)
-    col_p1.metric(label="დონე", value=st.session_state.level)
-    col_p2.metric(label="XP პროგრესი", value=f"{st.session_state.xp} / 100")
-    col_p3.metric(label="ვარსკვლავები", value=st.session_state.stars)
-
-    st.divider()
-    render_medallion(f"med_parent_{safe_username}")
-    st.divider()
-
-    st.subheader("⭐ ბონუს ვარსკვლავის გაჩუქება")
-    col_b1, col_b2, col_b3 = st.columns(3)
-    with col_b1:
-        if st.button("➕ 1 ⭐", key=f"b1_{safe_username}", use_container_width=True):
-            st.session_state.stars += 1
-            save_user_data()
-            scroll_to_top()
-            st.rerun()
-    with col_b2:
-        if st.button("➕ 3 ⭐", key=f"b3_{safe_username}", use_container_width=True):
-            st.session_state.stars += 3
-            save_user_data()
-            scroll_to_top()
-            st.rerun()
-    with col_b3:
-        if st.button("➕ 5 ⭐", key=f"b5_{safe_username}", use_container_width=True):
-            st.session_state.stars += 5
-            save_user_data()
-            scroll_to_top()
-            st.rerun()
-
-    st.divider()
-
-    st.subheader("🎁 მოთხოვნილი ჯილდოები (შესასრულებელი)")
-    if not st.session_state.requested_rewards:
-        st.write("🎉 მომლოდინე ჯილდოები არ არის.")
-    else:
-        for idx, req_title in enumerate(st.session_state.requested_rewards):
-            col_req1, col_req2, col_req3 = st.columns([2, 1, 1])
-            with col_req1:
-                st.markdown(f"👉 **{req_title}**")
-            with col_req2:
-                if st.button("✅ შესრულდა", key=f"done_{idx}_{safe_username}"):
-                    st.session_state.requested_rewards.pop(idx)
-                    save_user_data()
-                    scroll_to_top()
-                    st.rerun()
-            with col_req3:
-                if st.button("⚠️ ვერ ვასრულებ", key=f"fail_{idx}_{safe_username}"):
-                    st.session_state.requested_rewards.pop(idx)
-                    st.session_state.stars += 2
-                    st.session_state.parent_penalties += 1
-                    save_user_data()
-                    scroll_to_top()
-                    st.rerun()
-
-    st.divider()
-
-    st.subheader("📜 ემოციების და პროგრესის სრული არქივი (თვის შეჯამება)")
-    all_moods = st.session_state.mood_logs
-    if all_moods:
-        st.markdown(f"📊 სულ შენახულია **{len(all_moods)}** ემოციის ჩანაწერი.")
-
-        items_per_page = 5
-        total_pages = max(1, (len(all_moods) + items_per_page - 1) // items_per_page)
-
-        if total_pages > 1:
-            page_num = st.slider("📄 აირჩიეთ არქივის გვერდი:", min_value=1, max_value=total_pages, value=1, key=f"mood_page_{safe_username}")
+        st.divider()
+        st.subheader("📜 შინაგანი ბრძოლების & ნათელი დღეების ისტორია")
+        if st.session_state.chess_history:
+            for history_item in reversed(st.session_state.chess_history[-6:]):
+                st.markdown(f'<div class="game-card" style="padding: 0.8rem 1.2rem;">{history_item}</div>', unsafe_allow_html=True)
         else:
-            page_num = 1
-
-        start_idx = (page_num - 1) * items_per_page
-        end_idx = start_idx + items_per_page
-        current_page_items = list(reversed(all_moods))[start_idx:end_idx]
-
-        st.markdown(f"*(გვერდი {page_num} / {total_pages})*")
-        for log in current_page_items:
-            st.markdown(f'<div class="game-card" style="padding: 0.7rem 1rem; margin-bottom: 0.5rem;">• {log}</div>', unsafe_allow_html=True)
-    else:
-        st.write("ჯერ ჩანაწერები არ არის.")
-
-    if st.session_state.daily_history:
-        st.markdown("#### 🗓️ წარსული დღიური შეჯამებები:")
-        for day_item in reversed(st.session_state.daily_history[-7:]):
-            st.info(day_item)
-
-    st.divider()
-
-    st.subheader("📖 ზღაპრების ბიბლიოთეკა")
-    st.caption("მშვიდი საკითხავი სივრცე — გამოკვეთილი ჩარჩოთი, ზედმეტი სიმაღლის გარეშე.")
-
-    selected_tale = st.selectbox(
-        "აირჩიე ზღაპარი:",
-        list(FAIRY_TALES.keys()),
-        key=f"tale_select_{safe_username}"
-    )
-
-    if selected_tale:
-        st.markdown(
-            f'<div class="tale-reader-box">{format_tale_html(FAIRY_TALES[selected_tale])}</div>',
-            unsafe_allow_html=True
-        )
-
-    st.divider()
-
-    st.subheader("📋 მისიების მართვა (დამატება / წაშლა)")
-    all_current_missions = AgeBasedMissions.get_missions_for_age(st.session_state.age) + st.session_state.custom_missions
-
-    for m in all_current_missions:
-        col_m1, col_m2 = st.columns([3, 1])
-        with col_m1:
-            st.markdown(f"**{m['title']}** — *{m['desc']}*")
-        with col_m2:
-            if m['id'].startswith("custom_"):
-                if st.button("🗑️ წაშლა", key=f"del_m_{m['id']}_{safe_username}"):
-                    st.session_state.custom_missions = [cm for cm in st.session_state.custom_missions if cm['id'] != m['id']]
-                    if m['id'] in st.session_state.completed_missions:
-                        st.session_state.completed_missions.remove(m['id'])
-                    save_user_data()
-                    st.success("მისია წაიშალა!")
-                    scroll_to_top()
-                    st.rerun()
-            else:
-                st.caption("საბაზისო მისია")
-
-    st.write("")
-    new_m_title = st.text_input("მისიის სათაური:", key=f"new_title_{safe_username}")
-    new_m_desc = st.text_input("აღწერა:", key=f"new_desc_{safe_username}")
-    if st.button("➕ მისიის დამატება", key=f"add_btn_{safe_username}"):
-        if new_m_title and new_m_desc:
-            new_id = f"custom_{int(get_now().timestamp())}"
-            st.session_state.custom_missions.append({"title": new_m_title, "desc": new_m_desc, "id": new_id})
-            save_user_data()
-            st.success("მისია დაემატა!")
-            scroll_to_top()
-            st.rerun()
-
-    st.divider()
-
-    if st.button("🔄 დღის გადატვირთვა", key=f"reset_btn_{safe_username}"):
-        st.session_state.completed_missions.clear()
-        save_user_data()
-        st.success("დღიური მისიები განახლდა!")
-        scroll_to_top()
-        st.rerun()
-
-# ---------------- TAB 3: შინაგანი ჭადრაკი ----------------
-with tab3:
-    st.header("♟️ შინაგანი ჭადრაკი — დამკვირვებლის პოზიცია")
-    st.caption("ნათელი დღეები • კრიზისული გამოწვევები • გააზრებული სვლები • სიმშვიდე")
-    st.markdown("> *„თამაში არ მთავრდება გამარჯვებით ან დამარცხებით. თამაში მთავრდება მაშინ, როცა შენ ირჩევ პაუზას, სიმართლეს და შინაგან სიფხიზლეს.“*")
-    st.divider()
-
-    st.subheader("1. 🧭 აირჩიე შენი მიმდინარე სამყარო:")
-
-    col_state1, col_state2 = st.columns(2)
-
-    with col_state1:
-        green_state = st.selectbox(
-            "🌿 ნათელი დღეები",
-            ["---"] + list(CHESS_STATES["green"].keys()),
-            key=f"green_state_{safe_username}"
-        )
-
-    with col_state2:
-        dark_state = st.selectbox(
-            "🌑 რთული დღეები",
-            ["---"] + list(CHESS_STATES["dark"].keys()),
-            key=f"dark_state_{safe_username}"
-        )
-
-    state_choice = None
-    state_data = None
-    if green_state != "---":
-        state_choice = f"🟢 {green_state}"
-        state_data = CHESS_STATES["green"][green_state]
-    elif dark_state != "---":
-        state_choice = f"🌑 {dark_state}"
-        state_data = CHESS_STATES["dark"][dark_state]
-
-    st.divider()
-
-    if state_choice and state_data:
-        st.subheader("🛡️ შენი განმარტება და ფსიქოლოგიური სვლა:")
-
-        box_class = "chess-green" if green_state != "---" else "chess-dark"
-        st.markdown(f'<div class="{box_class}">{state_data["meaning"]}</div>', unsafe_allow_html=True)
-
-        st.markdown(f"""
-        <div class="psych-tool-box">
-            <div style="font-weight: 700; color: #0369A1; margin-bottom: 0.35rem;">🧠 ინსტრუმენტი: {state_data["method"]}</div>
-            <div style="font-size: 0.95rem; line-height: 1.5;"><strong>პატარა სვლა:</strong> {state_data["action"]}</div>
-        </div>
-        """, unsafe_allow_html=True)
-
-        st.write("")
-        if st.button("✅ ამის გაცნობიერება (+10 XP)", key=f"ack_{safe_username}", use_container_width=True):
-            log_text = f"{today_str} | ♟️ {state_choice} ➔ 🛡️ *გაცნობიერებულია* ({state_data['method'].split('—')[0].strip()})"
-            st.session_state.chess_history.append(log_text)
-            st.session_state.xp += 10
-            st.session_state.stars += 1
-            if st.session_state.xp >= 100:
-                st.session_state.level += 1
-                st.session_state.xp -= 100
-            save_user_data()
-            st.balloons()
-            scroll_to_top()
-            st.rerun()
-    else:
-        st.info("აირჩიე მდგომარეობა ზემოთ, რომ ნახო განმარტება და ფსიქოლოგიური სვლა.")
-
-    st.divider()
-    st.subheader("📜 შინაგანი ბრძოლების & ნათელი დღეების ისტორია")
-    if st.session_state.chess_history:
-        for history_item in reversed(st.session_state.chess_history[-6:]):
-            st.markdown(f'<div class="game-card" style="padding: 0.8rem 1.2rem;">{history_item}</div>', unsafe_allow_html=True)
-    else:
-        st.write("ჯერ სვლები არ გაგიკეთებია.")
+            st.write("ჯერ სვლები არ გაგიკეთებია.")
