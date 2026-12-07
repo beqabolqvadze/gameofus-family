@@ -334,7 +334,7 @@ FAIRY_TALES = {
     
     ერთ პატარა, მთიან ქვეყანაში, სადაც ზღვა ხმაურობდა და ქარი ძველ ხეებს ეფერებოდა, ცხოვრობდა ერთი პატარა ბიჭი. მას ჰქონდა ძალიან ნათელი თვალები და ძალიან მძიმე ფიქრები.
 
-    ბიჭი დადიოდა მთებში, დადიოდა ტაძრებში და ეძებდა პასუხს. მას ხშირად ეშინოდა, რომ გზას დაიკარგავდა. მის თავში ხანდახან ბნელი ღრუბლები შემოდიოდა — ისინი ჩურჩულებდნენ, რომ ის საკმარისი არ იყო, რომ ის მარტო იყო, და რომ მისი ბრძოლა აზრს მოკლებული იყო.
+    ბიჭი დადიოდა მთებში, დადიოდა ტაძრებში და ეძებდა პასუხს. მას ხშირად ეშინოდა, რომ გზას დაიკარგავდა. მის თავში ხანდახან ბნელი ღრუბლები შემოდიოდნენ — ისინი ჩურჩულებდნენ, რომ ის საკმარისი არ იყო, რომ ის მარტო იყო, და რომ მისი ბრძოლა აზრს მოკლებული იყო.
 
     მაგრამ ბიჭს ჰქონდა ერთი საიდუმლო. ის იცავდა პირობას. სადაც არ უნდა წასულიყო, რასაც არ უნდა შეხვედროდა, ის არასდროს უშვებდა ხელს იმ ერთ პატარა ნაპერწკალს, რომელიც მის გულში ანათებდა.
 
@@ -462,7 +462,7 @@ FAIRY_TALES = {
     "მეომარი, რომელმაც მახვილი ჩამოკიდა": """
     **ზღაპარი მეომარზე, რომელმაც მახვილი ჩამოკიდა**
     
-    ერთ ქვეყანაში ცხოვრობდა მეომარი. ის ყოველდღე იბრძოდა. ხან მტერთან, ხან საკუთარ შიშებთან, ხან კი იმ ბნელ ფიქრებთან, რომლებიც ღამით მოდიოდნენ. მისი ცხოვრება იყო უწყვეტი ბრძოლა. ყოველ საღამოს, როცა ბრძოლა მთავრდებოდა, ის ისე იღლებოდა, რომ ვერც კი ახერხებდა დაძინებას.
+    ერთ ქვეყანაში ცხოვრობდა მეომარი. ის ყოველდღე იბრძოდა. ხან მტერთან, ხან საკუთარ შიშებთან, ხან კი იმ ბნელ ფიქრებთან, რომლებიც ღამით მოდიოდნენ. მისი ცხოვრება იყო უწყვეტი ბრძოლა. ყოველ საღამოს, როცა ბრძოლა მთავრდებდა, ის ისე იღლებოდა, რომ ვერც კი ახერხებდა დაძინებას.
 
     ერთ დღეს, მან გადაწყვიტა, რომ წავიდეს ტაძარში. იქ იჯდა ერთი ძალიან ბრძენი მოხუცი. მეომარმა ჰკითხა: "მე მთელი ცხოვრება ვიბრძვი. როდის დადგება ის დრო, როცა მე დავისვენებ?"
 
@@ -711,8 +711,21 @@ for k, v in get_defaults().items():
         st.session_state[k] = v
 
 # ==========================================
-# 4. მონაცემების შენახვა/ჩატვირთვა
+# 4. მონაცემების შენახვა/ჩატვირთვა + XP დაზღვევა
 # ==========================================
+def normalize_level_and_xp():
+    st.session_state.xp = max(0, int(st.session_state.xp))
+    st.session_state.level = max(1, int(st.session_state.level))
+    st.session_state.stars = max(0, int(st.session_state.stars))
+    while st.session_state.xp >= 100:
+        st.session_state.level += 1
+        st.session_state.xp -= 100
+
+def add_xp_and_stars(xp_gain=0, stars_gain=0):
+    st.session_state.xp += xp_gain
+    st.session_state.stars += stars_gain
+    normalize_level_and_xp()
+
 def load_user_data():
     defaults_map = get_defaults()
     if os.path.exists(DB_FILE):
@@ -726,8 +739,10 @@ def load_user_data():
                         st.session_state[k] = data[k]
     if not st.session_state.get("rewards") or not isinstance(st.session_state["rewards"], list):
         st.session_state["rewards"] = copy.deepcopy(DEFAULT_REWARDS)
+    normalize_level_and_xp()
 
 def save_user_data():
+    normalize_level_and_xp()
     data = {
         "xp": st.session_state.xp,
         "level": st.session_state.level,
@@ -753,6 +768,8 @@ if 'current_user' not in st.session_state or st.session_state.current_user != sa
         st.session_state[k] = v
     st.session_state.current_user = safe_username
     load_user_data()
+else:
+    normalize_level_and_xp()
 
 if not st.session_state.get("rewards"):
     st.session_state.rewards = copy.deepcopy(DEFAULT_REWARDS)
@@ -812,11 +829,7 @@ def render_medallion(unique_key):
     with col_c2:
         if st.button(button_text, key=unique_key, use_container_width=True):
             st.session_state.medallion_flips += 1
-            st.session_state.xp += 5
-            st.session_state.stars += 1
-            if st.session_state.xp >= 100:
-                st.session_state.level += 1
-                st.session_state.xp -= 100
+            add_xp_and_stars(xp_gain=5, stars_gain=1)
             save_user_data()
             st.balloons()
             scroll_to_top()
@@ -892,7 +905,7 @@ else:
         </div>
         """, unsafe_allow_html=True)
 
-        st.progress(st.session_state.xp / 100)
+        st.progress(min(max(st.session_state.xp / 100, 0.0), 1.0))
 
         col1, col2 = st.columns(2)
         with col1:
@@ -939,11 +952,11 @@ else:
         if st.button("⏱️ ტალღის გადაგორება (10 წამიანი პაუზა)", key=f"urge_btn_{safe_username}", use_container_width=True):
             with st.spinner("ტალღა გადადის... ისუნთქე ღრმად... 🌬️"):
                 time.sleep(10)
-            st.success("✅ ყოჩაღ! ტალღამ ჩაიარა!")
-            st.session_state.xp += 15
-            st.session_state.stars += 1
+            add_xp_and_stars(xp_gain=15, stars_gain=1)
             save_user_data()
+            st.success("✅ ყოჩაღ! ტალღამ ჩაიარა!")
             st.balloons()
+            st.rerun()
 
         st.divider()
 
@@ -964,11 +977,7 @@ else:
             else:
                 if st.button(f"შესრულება (+20 XP | +1 ⭐)", key=f"do_{m['id']}_{safe_username}"):
                     st.session_state.completed_missions.add(m['id'])
-                    st.session_state.xp += 20
-                    st.session_state.stars += 1
-                    if st.session_state.xp >= 100:
-                        st.session_state.level += 1
-                        st.session_state.xp -= 100
+                    add_xp_and_stars(xp_gain=20, stars_gain=1)
                     save_user_data()
                     scroll_to_top()
                     st.rerun()
@@ -1023,19 +1032,19 @@ else:
         col_b1, col_b2, col_b3 = st.columns(3)
         with col_b1:
             if st.button("➕ 1 ⭐", key=f"b1_{safe_username}", use_container_width=True):
-                st.session_state.stars += 1
+                add_xp_and_stars(xp_gain=0, stars_gain=1)
                 save_user_data()
                 scroll_to_top()
                 st.rerun()
         with col_b2:
             if st.button("➕ 3 ⭐", key=f"b3_{safe_username}", use_container_width=True):
-                st.session_state.stars += 3
+                add_xp_and_stars(xp_gain=0, stars_gain=3)
                 save_user_data()
                 scroll_to_top()
                 st.rerun()
         with col_b3:
             if st.button("➕ 5 ⭐", key=f"b5_{safe_username}", use_container_width=True):
-                st.session_state.stars += 5
+                add_xp_and_stars(xp_gain=0, stars_gain=5)
                 save_user_data()
                 scroll_to_top()
                 st.rerun()
@@ -1059,7 +1068,7 @@ else:
                 with col_req3:
                     if st.button("⚠️ ვერ ვასრულებ", key=f"fail_{idx}_{safe_username}"):
                         st.session_state.requested_rewards.pop(idx)
-                        st.session_state.stars += 2
+                        add_xp_and_stars(xp_gain=0, stars_gain=2)
                         st.session_state.parent_penalties += 1
                         save_user_data()
                         scroll_to_top()
@@ -1208,11 +1217,7 @@ else:
             if st.button("✅ ამის გაცნობიერება (+10 XP)", key=f"ack_{safe_username}", use_container_width=True):
                 log_text = f"{today_str} | ♟️ {state_choice} ➔ 🛡️ *გაცნობიერებულია* ({state_data['method'].split('—')[0].strip()})"
                 st.session_state.chess_history.append(log_text)
-                st.session_state.xp += 10
-                st.session_state.stars += 1
-                if st.session_state.xp >= 100:
-                    st.session_state.level += 1
-                    st.session_state.xp -= 100
+                add_xp_and_stars(xp_gain=10, stars_gain=1)
                 save_user_data()
                 st.balloons()
                 scroll_to_top()
