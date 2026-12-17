@@ -7,6 +7,7 @@ import copy
 import base64
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from supabase import create_client, Client
 
 # თბილისის დროის სარტყელი
 TBILISI_TZ = ZoneInfo("Asia/Tbilisi")
@@ -20,6 +21,20 @@ st.set_page_config(
     page_icon="⭐",
     layout="centered"
 )
+
+# ==========================================
+# 🔌 Supabase კავშირის ინიციალიზაცია
+# ==========================================
+@st.cache_resource
+def get_supabase_client() -> Client | None:
+    try:
+        url = st.secrets["SUPABASE_URL"]
+        key = st.secrets["SUPABASE_KEY"]
+        if not url or not key:
+            return None
+        return create_client(url, key)
+    except Exception:
+        return None
 
 # ==========================================
 # 🖼️ მთავარი გვერდის ნახატის ჩატვირთვა
@@ -695,6 +710,26 @@ DEFAULT_REWARDS = [
 
 NAV_SECTIONS = ["👦 გმირის სივრცე", "👨‍👩‍👧 მენტორის პანელი", "♟️ შინაგანი ჭადრაკი"]
 
+PERSISTENT_KEYS = [
+    "xp",
+    "level",
+    "stars",
+    "energy",
+    "age",
+    "completed_missions",
+    "requested_rewards",
+    "parent_penalties",
+    "custom_missions",
+    "last_active_date",
+    "mood_logs",
+    "rewards",
+    "chess_history",
+    "daily_history",
+    "medallion_flips",
+    "daily_quote",
+    "daily_quote_date",
+]
+
 def get_defaults():
     return {
         'xp': 0,
@@ -726,7 +761,7 @@ for k, v in get_defaults().items():
         st.session_state[k] = v
 
 # ==========================================
-# 4. მონაცემების შენახვა/ჩატვირთვა + XP დაზღვევა
+# 4. Supabase + JSON შენახვა/ჩატვირთვა + XP დაზღვევა
 # ==========================================
 def normalize_level_and_xp():
     st.session_state.xp = max(0, int(st.session_state.xp))
@@ -741,24 +776,9 @@ def add_xp_and_stars(xp_gain=0, stars_gain=0):
     st.session_state.stars += stars_gain
     normalize_level_and_xp()
 
-def load_user_data():
-    defaults_map = get_defaults()
-    if os.path.exists(DB_FILE):
-        with open(DB_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            for k in defaults_map:
-                if k in data:
-                    if k == 'completed_missions':
-                        st.session_state[k] = set(data[k])
-                    else:
-                        st.session_state[k] = data[k]
-    if not st.session_state.get("rewards") or not isinstance(st.session_state["rewards"], list):
-        st.session_state["rewards"] = copy.deepcopy(DEFAULT_REWARDS)
+def build_payload() -> dict:
     normalize_level_and_xp()
-
-def save_user_data():
-    normalize_level_and_xp()
-    data = {
+    return {
         "xp": st.session_state.xp,
         "level": st.session_state.level,
         "stars": st.session_state.stars,
@@ -773,10 +793,77 @@ def save_user_data():
         "rewards": st.session_state.rewards,
         "chess_history": st.session_state.chess_history,
         "daily_history": st.session_state.daily_history,
-        "medallion_flips": st.session_state.medallion_flips
+        "medallion_flips": st.session_state.medallion_flips,
+        "daily_quote": st.session_state.daily_quote,
+        "daily_quote_date": st.session_state.daily_quote_date,
     }
-    with open(DB_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=4)
+
+def apply_loaded_data(data: dict):
+    defaults_map = get_defaults()
+    for k in PERSISTENT_KEYS:
+        if k in data and data[k] is not None:
+            if k == "completed_missions":
+                st.session_state[k] = set(data[k])
+            else:
+                st.session_state[k] = data[k]
+        elif k in defaults_map and k not in st.session_state:
+            st.session_state[k] = defaults_map[k]
+
+def load_user_data():
+    loaded = False
+    supabase = get_supabase_client()
+
+    if supabase is not None:
+        try:
+            response = (
+                supabase.table("user_profiles")
+                .select("payload")
+                .eq("username", safe_username)
+                .limit(1)
+                .execute()
+            )
+            if response.data:
+                payload = response.data[0].get("payload")
+                if isinstance(payload, dict):
+                    apply_loaded_data(payload)
+                    loaded = True
+        except Exception as e:
+            st.toast(f"⚠️ Supabase-დან წაკითხვა ვერ მოხერხდა: {e}")
+
+    if not loaded and os.path.exists(DB_FILE):
+        try:
+            with open(DB_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    apply_loaded_data(data)
+        except Exception:
+            pass
+
+    if not st.session_state.get("rewards") or not isinstance(st.session_state["rewards"], list):
+        st.session_state["rewards"] = copy.deepcopy(DEFAULT_REWARDS)
+    normalize_level_and_xp()
+
+def save_user_data():
+    data = build_payload()
+    supabase = get_supabase_client()
+
+    if supabase is not None:
+        try:
+            supabase.table("user_profiles").upsert(
+                {
+                    "username": safe_username,
+                    "payload": data,
+                },
+                on_conflict="username",
+            ).execute()
+        except Exception as e:
+            st.toast(f"⚠️ Supabase-ში შენახვის შეცდომა: {e}")
+
+    try:
+        with open(DB_FILE, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=4)
+    except Exception:
+        pass
 
 if 'current_user' not in st.session_state or st.session_state.current_user != safe_username:
     for k, v in get_defaults().items():
@@ -895,6 +982,7 @@ else:
         if st.session_state.daily_quote is None or st.session_state.daily_quote_date != today_str:
             st.session_state.daily_quote = random.choice(daily_quotes)
             st.session_state.daily_quote_date = today_str
+            save_user_data()
 
         st.markdown(f"""
         <div class="daily-quote-box">
