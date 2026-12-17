@@ -667,8 +667,20 @@ CHESS_STATES = {
 # ==========================================
 st.sidebar.header("👤 პროფილი")
 
-username = st.sidebar.text_input("👤 მომხმარებლის სახელი:", value="ბექა")
-safe_username = "".join(c for c in username if c.isalnum() or c in (' ', '_')).rstrip() or "unknown_user"
+username = st.sidebar.text_input(
+    "👤 მომხმარებლის სახელი:",
+    value="",
+    placeholder="შეიყვანე შენი სახელი...",
+    key="profile_username_input"
+).strip()
+
+if not username:
+    st.markdown('<div class="hero-banner"></div>', unsafe_allow_html=True)
+    st.title("⭐ GameOfUs: Family Edition")
+    st.info("👋 გასაგრძელებლად შეიყვანე შენი სახელი მარცხენა პანელში.")
+    st.stop()
+
+safe_username = "".join(c for c in username if c.isalnum() or c in (' ', '_')).strip() or "unknown_user"
 DB_FILE = f"user_data_{safe_username}.json"
 
 # ==========================================
