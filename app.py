@@ -350,7 +350,7 @@ FAIRY_TALES = {
 
     ის აწყობდა პატარა, უხილავ სამყაროს, სადაც ადამიანებს შეეძლოთ დაენახათ თავიანთი გზა. და რაც უფრო მეტს წერდა, მით უფრო მეტი ვარსკვლავი ინთებოდა ცაზე.
 
-    სხვა დროს, როცა ბნელი ღრუბლები ისევ მოდიოდნენ და ეუბნებოდნენ, რომ ის მარტო იყო, ბიჭი უყურებდა მის მიერ აშენებულ ცას. ის ხედავდა, რომ მის გვერდით სხვებიც იდგნენ. ოჯახი. მეგობრები.
+    სხვა დროს, როცა ბნელი ღრუბლები ისევ მოდიოდნენ და ეუბნებნენ, რომ ის მარტო იყო, ბიჭი უყურებდა მის მიერ აშენებულ ცას. ის ხედავდა, რომ მის გვერდით სხვებიც იდგნენ. ოჯახი. მეგობრები.
 
     მან გაიგო, რომ ის არ იყო მარტო. ის იყო არქიტექტორი, რომელმაც სიბნელეში სინათლე შემოიტანა. და მან იცოდა, რომ სანამ ის ამ ვარსკვლავებს უვლიდა, ის არასდროს დაკარგავდა გზას.
     """,
@@ -715,7 +715,10 @@ def get_defaults():
         'selected_mood_temp': None,
         'active_tale': None,
         'nav_section': NAV_SECTIONS[0],
-        'force_scroll_top': False
+        'force_scroll_top': False,
+        'daily_quote': None,
+        'daily_quote_date': None,
+        'mood_note_counter': 0
     }
 
 for k, v in get_defaults().items():
@@ -889,10 +892,13 @@ else:
             "შენ ხარ ვარსკვლავი. არავინ არ გაძლევს უფლებას, რომ ჩაქრე.",
             "რაც არ უნდა რთული იყოს, ესეც გაივლის."
         ]
-        quote_of_the_day = random.choice(daily_quotes)
+        if st.session_state.daily_quote is None or st.session_state.daily_quote_date != today_str:
+            st.session_state.daily_quote = random.choice(daily_quotes)
+            st.session_state.daily_quote_date = today_str
+
         st.markdown(f"""
         <div class="daily-quote-box">
-            💡 "{quote_of_the_day}"
+            💡 "{st.session_state.daily_quote}"
         </div>
         """, unsafe_allow_html=True)
 
@@ -948,15 +954,20 @@ else:
         if st.session_state.selected_mood_temp:
             st.caption(f"არჩეული განწყობა: **{st.session_state.selected_mood_temp}**")
 
-        mood_note = st.text_input("დაამატე პატარა ჩანაწერი შენს ემოციაზე (არასავალდებულო):", key=f"mood_note_{safe_username}")
+        mood_note = st.text_input(
+            "დაამატე პატარა ჩანაწერი შენს ემოციაზე (არასავალდებულო):",
+            key=f"mood_note_{safe_username}_{st.session_state.mood_note_counter}"
+        )
         if st.button("💾 ემოციის შენახვა", key=f"save_mood_{safe_username}"):
             chosen = st.session_state.selected_mood_temp
             if chosen or mood_note:
                 entry = f"{today_str} | {chosen if chosen else '📝'} {mood_note}"
                 st.session_state.mood_logs.append(entry)
                 st.session_state.selected_mood_temp = None
+                st.session_state.mood_note_counter += 1
                 save_user_data()
                 st.success("ემოცია ჩაინიშნა და შეინახა თვის არქივში! 🌿")
+                st.rerun()
 
         st.divider()
 
