@@ -1,19 +1,19 @@
 import streamlit as st
-import time
 import json
 import os
-import random
 import copy
 import base64
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from supabase import create_client, Client
 
-# თბილისის დროის სარტყელი
+# თბილისის დროის სარტყელი (გამოიყენება თარიღებისა და ყოველდღიური ციკლის დასაფიქსირებლად)
 TBILISI_TZ = ZoneInfo("Asia/Tbilisi")
 
+
 def get_now():
+    """აბრუნებს მიმდინარე დროს თბილისის დროის სარტყელში."""
     return datetime.now(TBILISI_TZ)
+
 
 # გვერდის კონფიგურაცია
 st.set_page_config(
@@ -23,34 +23,27 @@ st.set_page_config(
 )
 
 # ==========================================
-# 🔌 Supabase კავშირის ინიციალიზაცია
-# ==========================================
-@st.cache_resource
-def get_supabase_client() -> Client | None:
-    try:
-        url = st.secrets["SUPABASE_URL"]
-        key = st.secrets["SUPABASE_KEY"]
-        if not url or not key:
-            return None
-        return create_client(url, key)
-    except Exception:
-        return None
-
-# ==========================================
 # 🖼️ მთავარი გვერდის ნახატის ჩატვირთვა
 # ==========================================
 HERO_IMAGE_PATH = "IMG_20260305_191534~2.jpg"
 
+
 def get_base64_image(image_path):
-    if os.path.exists(image_path):
-        with open(image_path, "rb") as img_file:
-            return base64.b64encode(img_file.read()).decode()
+    """კითხულობს სურათს და აბრუნებს base64 სტრიქონს, თუ ფაილი არსებობს."""
+    try:
+        if os.path.exists(image_path):
+            with open(image_path, "rb") as img_file:
+                return base64.b64encode(img_file.read()).decode()
+    except OSError:
+        return None
     return None
+
 
 # ==========================================
 # 🎨 ნათელი, თბილი და ჰაეროვანი CSS დიზაინი
 # ==========================================
 def inject_custom_css():
+    """ახდენს აპლიკაციის ვიზუალური სტილების ინექციას."""
     img_base64 = get_base64_image(HERO_IMAGE_PATH)
 
     if img_base64:
@@ -241,6 +234,15 @@ def inject_custom_css():
             font-weight: 500;
             margin-bottom: 1.2rem;
         }}
+        .offline-ritual-box {{
+            background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+            border: 1px solid #6EE7B7;
+            border-left: 5px solid #059669;
+            padding: 1.1rem 1.25rem;
+            border-radius: 14px;
+            color: #064E3B;
+            margin-bottom: 0.85rem;
+        }}
         .full-tale-page {{
             background: #FFFFFF;
             border: 1px solid #F3ECE0;
@@ -271,7 +273,9 @@ def inject_custom_css():
     </style>
     """, unsafe_allow_html=True)
 
+
 def scroll_to_top():
+    """ნიშნავს გვერდის თავში ასვლას შემდეგი რენდერისთვის."""
     st.session_state.force_scroll_top = True
     st.components.v1.html(
         """
@@ -290,7 +294,9 @@ def scroll_to_top():
         height=0,
     )
 
+
 def apply_pending_scroll_top():
+    """ასრულებს გადავადებულ სქროლს გვერდის თავში."""
     if st.session_state.get("force_scroll_top"):
         st.session_state.force_scroll_top = False
         st.components.v1.html(
@@ -312,6 +318,7 @@ def apply_pending_scroll_top():
             height=0,
         )
 
+
 inject_custom_css()
 st.markdown('<div id="page-top"></div>', unsafe_allow_html=True)
 
@@ -319,6 +326,8 @@ st.markdown('<div id="page-top"></div>', unsafe_allow_html=True)
 # 1. ასაკობრივი მისიების მოდული
 # ==========================================
 class AgeBasedMissions:
+    """აბრუნებს ასაკზე მორგებულ ყოველდღიურ მისიებს."""
+
     @staticmethod
     def get_missions_for_age(age):
         if 6 <= age <= 9:
@@ -339,6 +348,7 @@ class AgeBasedMissions:
                 {"id": "m2", "title": "🚴 ფიზიკური აქტივობა / სპორტი", "desc": "კარდიო ან დარბაზი (30+ წუთი)."},
                 {"id": "m3", "title": "🧠 შინაგანი დაკვირვება", "desc": "დააკვირდი შენს ფიქრებს და გააზრე მომენტი."}
             ]
+
 
 # ==========================================
 # 📖 ზღაპრების ბაზა
@@ -365,7 +375,7 @@ FAIRY_TALES = {
 
     ის აწყობდა პატარა, უხილავ სამყაროს, სადაც ადამიანებს შეეძლოთ დაენახათ თავიანთი გზა. და რაც უფრო მეტს წერდა, მით უფრო მეტი ვარსკვლავი ინთებოდა ცაზე.
 
-    სხვა დროს, როცა ბნელი ღრუბლები ისევ მოდიოდნენ და ეუბნებნენ, რომ ის მარტო იყო, ბიჭი უყურებდა მის მიერ აშენებულ ცას. ის ხედავდა, რომ მის გვერდით სხვებიც იდგნენ. ოჯახი. მეგობრები.
+    სხვა დროს, როცა ბნელი ღრუბლები ისევ მოდიოდნენ და ეუბნებოდნენ, რომ ის მარტო იყო, ბიჭი უყურებდა მის მიერ აშენებულ ცას. ის ხედავდა, რომ მის გვერდით სხვებიც იდგნენ. ოჯახი. მეგობრები.
 
     მან გაიგო, რომ ის არ იყო მარტო. ის იყო არქიტექტორი, რომელმაც სიბნელეში სინათლე შემოიტანა. და მან იცოდა, რომ სანამ ის ამ ვარსკვლავებს უვლიდა, ის არასდროს დაკარგავდა გზას.
     """,
@@ -526,7 +536,9 @@ FAIRY_TALES = {
     """
 }
 
+
 def render_full_tale_page(tale_title, raw_text, user_key):
+    """ხატავს ზღაპარს სრულ გვერდზე მშვიდი კითხვისთვის."""
     if st.button("← დაბრუნება მენტორის პანელზე", key=f"back_tale_top_{user_key}", use_container_width=True):
         st.session_state.active_tale = None
         st.session_state.nav_section = "👨‍👩‍👧 მენტორის პანელი"
@@ -561,6 +573,7 @@ def render_full_tale_page(tale_title, raw_text, user_key):
         st.session_state.nav_section = "👨‍👩‍👧 მენტორის პანელი"
         scroll_to_top()
         st.rerun()
+
 
 # ==========================================
 # ♟️ შინაგანი ჭადრაკის მდგომარეობები და ფსიქოლოგიური სვლები
@@ -682,20 +695,8 @@ CHESS_STATES = {
 # ==========================================
 st.sidebar.header("👤 პროფილი")
 
-username = st.sidebar.text_input(
-    "👤 მომხმარებლის სახელი:",
-    value="",
-    placeholder="შეიყვანე შენი სახელი...",
-    key="profile_username_input"
-).strip()
-
-if not username:
-    st.markdown('<div class="hero-banner"></div>', unsafe_allow_html=True)
-    st.title("⭐ GameOfUs: Family Edition")
-    st.info("👋 გასაგრძელებლად შეიყვანე შენი სახელი მარცხენა პანელში.")
-    st.stop()
-
-safe_username = "".join(c for c in username if c.isalnum() or c in (' ', '_')).strip() or "unknown_user"
+username = st.sidebar.text_input("👤 მომხმარებლის სახელი:", value="ბექა")
+safe_username = "".join(c for c in username if c.isalnum() or c in (' ', '_')).rstrip() or "unknown_user"
 DB_FILE = f"user_data_{safe_username}.json"
 
 # ==========================================
@@ -710,27 +711,9 @@ DEFAULT_REWARDS = [
 
 NAV_SECTIONS = ["👦 გმირის სივრცე", "👨‍👩‍👧 მენტორის პანელი", "♟️ შინაგანი ჭადრაკი"]
 
-PERSISTENT_KEYS = [
-    "xp",
-    "level",
-    "stars",
-    "energy",
-    "age",
-    "completed_missions",
-    "requested_rewards",
-    "parent_penalties",
-    "custom_missions",
-    "last_active_date",
-    "mood_logs",
-    "rewards",
-    "chess_history",
-    "daily_history",
-    "medallion_flips",
-    "daily_quote",
-    "daily_quote_date",
-]
 
 def get_defaults():
+    """აბრუნებს მომხმარებლის სესიის საწყის მნიშვნელობებს."""
     return {
         'xp': 0,
         'level': 1,
@@ -750,20 +733,20 @@ def get_defaults():
         'selected_mood_temp': None,
         'active_tale': None,
         'nav_section': NAV_SECTIONS[0],
-        'force_scroll_top': False,
-        'daily_quote': None,
-        'daily_quote_date': None,
-        'mood_note_counter': 0
+        'force_scroll_top': False
     }
+
 
 for k, v in get_defaults().items():
     if k not in st.session_state:
         st.session_state[k] = v
 
+
 # ==========================================
-# 4. Supabase + JSON შენახვა/ჩატვირთვა + XP დაზღვევა
+# 4. მონაცემების შენახვა/ჩატვირთვა + XP დაზღვევა
 # ==========================================
 def normalize_level_and_xp():
+    """არეგულირებს XP-ს, დონეს და ვარსკვლავებს უსაფრთხო საზღვრებში."""
     st.session_state.xp = max(0, int(st.session_state.xp))
     st.session_state.level = max(1, int(st.session_state.level))
     st.session_state.stars = max(0, int(st.session_state.stars))
@@ -771,14 +754,38 @@ def normalize_level_and_xp():
         st.session_state.level += 1
         st.session_state.xp -= 100
 
+
 def add_xp_and_stars(xp_gain=0, stars_gain=0):
+    """ამატებს XP-ს და ვარსკვლავებს და ანახლებს დონეს."""
     st.session_state.xp += xp_gain
     st.session_state.stars += stars_gain
     normalize_level_and_xp()
 
-def build_payload() -> dict:
+
+def load_user_data():
+    """ტვირთავს მომხმარებლის შენახულ JSON მონაცემებს."""
+    defaults_map = get_defaults()
+    if os.path.exists(DB_FILE):
+        try:
+            with open(DB_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                for k in defaults_map:
+                    if k in data:
+                        if k == 'completed_missions':
+                            st.session_state[k] = set(data[k])
+                        else:
+                            st.session_state[k] = data[k]
+        except (OSError, json.JSONDecodeError):
+            st.sidebar.warning("შენახული ფაილის წაკითხვა ვერ მოხერხდა; გამოიყენება საწყისი მონაცემები.")
+    if not st.session_state.get("rewards") or not isinstance(st.session_state["rewards"], list):
+        st.session_state["rewards"] = copy.deepcopy(DEFAULT_REWARDS)
     normalize_level_and_xp()
-    return {
+
+
+def save_user_data():
+    """ინახავს მომხმარებლის პროგრესს JSON ფაილში."""
+    normalize_level_and_xp()
+    data = {
         "xp": st.session_state.xp,
         "level": st.session_state.level,
         "stars": st.session_state.stars,
@@ -793,77 +800,14 @@ def build_payload() -> dict:
         "rewards": st.session_state.rewards,
         "chess_history": st.session_state.chess_history,
         "daily_history": st.session_state.daily_history,
-        "medallion_flips": st.session_state.medallion_flips,
-        "daily_quote": st.session_state.daily_quote,
-        "daily_quote_date": st.session_state.daily_quote_date,
+        "medallion_flips": st.session_state.medallion_flips
     }
-
-def apply_loaded_data(data: dict):
-    defaults_map = get_defaults()
-    for k in PERSISTENT_KEYS:
-        if k in data and data[k] is not None:
-            if k == "completed_missions":
-                st.session_state[k] = set(data[k])
-            else:
-                st.session_state[k] = data[k]
-        elif k in defaults_map and k not in st.session_state:
-            st.session_state[k] = defaults_map[k]
-
-def load_user_data():
-    loaded = False
-    supabase = get_supabase_client()
-
-    if supabase is not None:
-        try:
-            response = (
-                supabase.table("user_profiles")
-                .select("payload")
-                .eq("username", safe_username)
-                .limit(1)
-                .execute()
-            )
-            if response.data:
-                payload = response.data[0].get("payload")
-                if isinstance(payload, dict):
-                    apply_loaded_data(payload)
-                    loaded = True
-        except Exception as e:
-            st.toast(f"⚠️ Supabase-დან წაკითხვა ვერ მოხერხდა: {e}")
-
-    if not loaded and os.path.exists(DB_FILE):
-        try:
-            with open(DB_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                if isinstance(data, dict):
-                    apply_loaded_data(data)
-        except Exception:
-            pass
-
-    if not st.session_state.get("rewards") or not isinstance(st.session_state["rewards"], list):
-        st.session_state["rewards"] = copy.deepcopy(DEFAULT_REWARDS)
-    normalize_level_and_xp()
-
-def save_user_data():
-    data = build_payload()
-    supabase = get_supabase_client()
-
-    if supabase is not None:
-        try:
-            supabase.table("user_profiles").upsert(
-                {
-                    "username": safe_username,
-                    "payload": data,
-                },
-                on_conflict="username",
-            ).execute()
-        except Exception as e:
-            st.toast(f"⚠️ Supabase-ში შენახვის შეცდომა: {e}")
-
     try:
         with open(DB_FILE, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=4)
-    except Exception:
-        pass
+    except OSError:
+        st.sidebar.warning("პროგრესის ფაილში შენახვა ვერ მოხერხდა.")
+
 
 if 'current_user' not in st.session_state or st.session_state.current_user != safe_username:
     for k, v in get_defaults().items():
@@ -907,6 +851,7 @@ st.sidebar.info(f"📌 ჯგუფი: **{age_group_name}**")
 # 5. 🪙 ცოცხალი მედალიონის კომპონენტი
 # ==========================================
 def render_medallion(unique_key):
+    """ხატავს მადლიერების მედალიონს და მისი გადატრიალების ღილაკს."""
     st.subheader("🪙 მადლიერების მედალიონი")
     is_front = st.session_state.medallion_flips % 2 == 0
 
@@ -936,6 +881,7 @@ def render_medallion(unique_key):
             st.balloons()
             scroll_to_top()
             st.rerun()
+
 
 # ==========================================
 # 6. მთავარი ინტერფეისი ან სრული ზღაპრის გვერდი
@@ -979,14 +925,12 @@ else:
             "შენ ხარ ვარსკვლავი. არავინ არ გაძლევს უფლებას, რომ ჩაქრე.",
             "რაც არ უნდა რთული იყოს, ესეც გაივლის."
         ]
-        if st.session_state.daily_quote is None or st.session_state.daily_quote_date != today_str:
-            st.session_state.daily_quote = random.choice(daily_quotes)
-            st.session_state.daily_quote_date = today_str
-            save_user_data()
-
+        # დღის ციტატა ფიქსირდება თარიღით, რომ rerun-ზე არ იცვლებოდეს
+        date_seed = sum(ord(ch) for ch in today_str)
+        quote_of_the_day = daily_quotes[date_seed % len(daily_quotes)]
         st.markdown(f"""
         <div class="daily-quote-box">
-            💡 "{st.session_state.daily_quote}"
+            💡 "{quote_of_the_day}"
         </div>
         """, unsafe_allow_html=True)
 
@@ -1033,41 +977,67 @@ else:
 
         st.subheader("💭 როგორ გრძნობ თავს დღეს?")
         col_e1, col_e2, col_e3, col_e4, col_e5 = st.columns(5)
-        if col_e1.button("😃", key=f"m1_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😃 მხიარული"
-        if col_e2.button("🧘", key=f"m2_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "🧘 მშვიდი"
-        if col_e3.button("😴", key=f"m3_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😴 დაღლილი"
-        if col_e4.button("😔", key=f"m4_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😔 მოწყენილი"
-        if col_e5.button("😡", key=f"m5_{safe_username}", use_container_width=True): st.session_state.selected_mood_temp = "😡 გაბრაზებული"
+        if col_e1.button("😃", key=f"m1_{safe_username}", use_container_width=True):
+            st.session_state.selected_mood_temp = "😃 მხიარული"
+        if col_e2.button("🧘", key=f"m2_{safe_username}", use_container_width=True):
+            st.session_state.selected_mood_temp = "🧘 მშვიდი"
+        if col_e3.button("😴", key=f"m3_{safe_username}", use_container_width=True):
+            st.session_state.selected_mood_temp = "😴 დაღლილი"
+        if col_e4.button("😔", key=f"m4_{safe_username}", use_container_width=True):
+            st.session_state.selected_mood_temp = "😔 მოწყენილი"
+        if col_e5.button("😡", key=f"m5_{safe_username}", use_container_width=True):
+            st.session_state.selected_mood_temp = "😡 გაბრაზებული"
 
         if st.session_state.selected_mood_temp:
             st.caption(f"არჩეული განწყობა: **{st.session_state.selected_mood_temp}**")
 
-        mood_note = st.text_input(
-            "დაამატე პატარა ჩანაწერი შენს ემოციაზე (არასავალდებულო):",
-            key=f"mood_note_{safe_username}_{st.session_state.mood_note_counter}"
-        )
+        mood_note = st.text_input("დაამატე პატარა ჩანაწერი შენს ემოციაზე (არასავალდებულო):", key=f"mood_note_{safe_username}")
         if st.button("💾 ემოციის შენახვა", key=f"save_mood_{safe_username}"):
             chosen = st.session_state.selected_mood_temp
             if chosen or mood_note:
                 entry = f"{today_str} | {chosen if chosen else '📝'} {mood_note}"
                 st.session_state.mood_logs.append(entry)
                 st.session_state.selected_mood_temp = None
-                st.session_state.mood_note_counter += 1
                 save_user_data()
                 st.success("ემოცია ჩაინიშნა და შეინახა თვის არქივში! 🌿")
-                st.rerun()
 
         st.divider()
 
-        st.subheader("🌊 Urge Surfing — იმპულსის ტალღა")
-        if st.button("⏱️ ტალღის გადაგორება (10 წამიანი პაუზა)", key=f"urge_btn_{safe_username}", use_container_width=True):
-            with st.spinner("ტალღა გადადის... ისუნთქე ღრმად... 🌬️"):
-                time.sleep(10)
+        # 5-წუთიანი ოფლაინ რიტუალი (ეკრანის დამოკიდებულების პრევენციისთვის)
+        st.subheader("🌿 5-წუთიანი ოფლაინ რიტუალი (მშობელი + ბავშვი)")
+        st.markdown("""
+        <div class="offline-ritual-box">
+            <strong>1. კითხვა (1 წთ):</strong> „დღეს ყველაზე მეტად რამ გაგაბრაზა ან შეგაშინა?“<br>
+            <strong>2. თანამონაწილეობა (1 წთ):</strong> „ეგ არის ბრაზი/შიში. მშობელსაც მოსდის.“<br>
+            <strong>3. ცხელი ბურთი (3 წთ):</strong> დახურეთ ეკრანი და ჩუმად დათვალეთ 1-2-3 პასუხამდე.
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button("✅ ოფლაინ რიტუალი შესრულდა (+15 XP | +1 ⭐)", key=f"urge_btn_{safe_username}", use_container_width=True):
             add_xp_and_stars(xp_gain=15, stars_gain=1)
             save_user_data()
-            st.success("✅ ყოჩაღ! ტალღამ ჩაიარა!")
+            st.success("✅ ყოჩაღ! 5-წუთიანი ცოცხალი რიტუალი ჩაითვალა!")
             st.balloons()
+            scroll_to_top()
             st.rerun()
+
+        st.divider()
+
+        # სტუდენტის / მომავალი მშობლის „რეაქციის შემოწმების“ ბარათი
+        st.subheader("🧭 რეაქციის შემოწმება (სტუდენტი → მომავალი მშობელი)")
+        st.caption("1 წინადადებით ჩაინიშნე წნეხის/კონფლიქტის რეაქცია და რას ასწავლიდა ის მომავალ შვილს.")
+        rx_event = st.text_input("რა მოხდა და რა იგრძენი პირველ წამში?", key=f"rx_event_{safe_username}")
+        rx_impulse = st.text_input("პირველი იმპულსური რეაქცია (სიტყვა, გაჩუმება, თავის მართლება):", key=f"rx_impulse_{safe_username}")
+        if st.button("📌 რეაქციის შენახვა (+10 XP)", key=f"save_rx_{safe_username}"):
+            if rx_event.strip() or rx_impulse.strip():
+                entry = f"{today_str} | 🧭 რეაქცია: {rx_event.strip()} | იმპულსი: {rx_impulse.strip()}"
+                st.session_state.mood_logs.append(entry)
+                add_xp_and_stars(xp_gain=10, stars_gain=0)
+                save_user_data()
+                st.success("ჩაინიშნა! თვითდაკვირვება უკვე პრევენციაა.")
+                scroll_to_top()
+                st.rerun()
+            else:
+                st.warning("ჩაწერე თუნდაც ერთი მოკლე ფრაზა.")
 
         st.divider()
 
