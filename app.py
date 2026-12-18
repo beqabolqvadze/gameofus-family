@@ -1003,44 +1003,6 @@ else:
 
         st.divider()
 
-        # 5-წუთიანი ოფლაინ რიტუალი (ეკრანის დამოკიდებულების პრევენციისთვის)
-        st.subheader("🌿 5-წუთიანი ოფლაინ რიტუალი (მშობელი + ბავშვი)")
-        st.markdown("""
-        <div class="offline-ritual-box">
-            <strong>1. კითხვა (1 წთ):</strong> „დღეს ყველაზე მეტად რამ გაგაბრაზა ან შეგაშინა?“<br>
-            <strong>2. თანამონაწილეობა (1 წთ):</strong> „ეგ არის ბრაზი/შიში. მშობელსაც მოსდის.“<br>
-            <strong>3. ცხელი ბურთი (3 წთ):</strong> დახურეთ ეკრანი და ჩუმად დათვალეთ 1-2-3 პასუხამდე.
-        </div>
-        """, unsafe_allow_html=True)
-        if st.button("✅ ოფლაინ რიტუალი შესრულდა (+15 XP | +1 ⭐)", key=f"urge_btn_{safe_username}", use_container_width=True):
-            add_xp_and_stars(xp_gain=15, stars_gain=1)
-            save_user_data()
-            st.success("✅ ყოჩაღ! 5-წუთიანი ცოცხალი რიტუალი ჩაითვალა!")
-            st.balloons()
-            scroll_to_top()
-            st.rerun()
-
-        st.divider()
-
-        # სტუდენტის / მომავალი მშობლის „რეაქციის შემოწმების“ ბარათი
-        st.subheader("🧭 რეაქციის შემოწმება (სტუდენტი → მომავალი მშობელი)")
-        st.caption("1 წინადადებით ჩაინიშნე წნეხის/კონფლიქტის რეაქცია და რას ასწავლიდა ის მომავალ შვილს.")
-        rx_event = st.text_input("რა მოხდა და რა იგრძენი პირველ წამში?", key=f"rx_event_{safe_username}")
-        rx_impulse = st.text_input("პირველი იმპულსური რეაქცია (სიტყვა, გაჩუმება, თავის მართლება):", key=f"rx_impulse_{safe_username}")
-        if st.button("📌 რეაქციის შენახვა (+10 XP)", key=f"save_rx_{safe_username}"):
-            if rx_event.strip() or rx_impulse.strip():
-                entry = f"{today_str} | 🧭 რეაქცია: {rx_event.strip()} | იმპულსი: {rx_impulse.strip()}"
-                st.session_state.mood_logs.append(entry)
-                add_xp_and_stars(xp_gain=10, stars_gain=0)
-                save_user_data()
-                st.success("ჩაინიშნა! თვითდაკვირვება უკვე პრევენციაა.")
-                scroll_to_top()
-                st.rerun()
-            else:
-                st.warning("ჩაწერე თუნდაც ერთი მოკლე ფრაზა.")
-
-        st.divider()
-
         st.subheader(f"📋 დღევანდელი მისიები ({today_str})")
         current_missions = AgeBasedMissions.get_missions_for_age(st.session_state.age) + st.session_state.custom_missions
 
@@ -1129,6 +1091,45 @@ else:
                 save_user_data()
                 scroll_to_top()
                 st.rerun()
+
+        st.divider()
+
+        # 5-წუთიანი ოფლაინ რიტუალი (მშობელი + ბავშვი, კარგი და რთული ემოციების ჩათვლით)
+        st.subheader("🌿 5-წუთიანი ოფლაინ რიტუალი (მშობელი + ბავშვი)")
+        st.markdown("""
+        <div class="offline-ritual-box">
+            <strong>1. კითხვა (1 წთ):</strong> „დღეს რამ გაგახარა ან გაგამაყა? და რამ გაგაბრაზა ან შეგაშინა?“<br>
+            <strong>2. თანამონაწილეობა (1 წთ):</strong> „სახელი დავარქვათ ორივეს — სიხარულსაც და ბრაზსაც. მშობელსაც მოსდის.“<br>
+            <strong>3. ცხელი ბურთი / დაგემოვნება (3 წთ):</strong> დახურეთ ეკრანი — კარგი ემოცია გააზიარეთ, რთულზე კი ჩუმად დათვალეთ 1-2-3.
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button("✅ ოფლაინ რიტუალი შესრულდა (+15 XP | +1 ⭐)", key=f"offline_ritual_btn_{safe_username}", use_container_width=True):
+            add_xp_and_stars(xp_gain=15, stars_gain=1)
+            st.session_state.mood_logs.append(f"{today_str} | 🌿 5-წუთიანი ოფლაინ რიტუალი შესრულდა (კარგი + რთული ემოციები)")
+            save_user_data()
+            st.success("✅ ყოჩაღ! 5-წუთიანი ცოცხალი რიტუალი ჩაითვალა და არქივში ჩაიწერა!")
+            st.balloons()
+            scroll_to_top()
+            st.rerun()
+
+        st.divider()
+
+        # სტუდენტის / მომავალი მშობლის „რეაქციის შემოწმების“ ბარათი (ინახება მენტორის არქივში)
+        st.subheader("🧭 რეაქციის შემოწმება (სტუდენტი → მომავალი მშობელი)")
+        st.caption("1 წინადადებით ჩაინიშნე წნეხის/კონფლიქტის რეაქცია და რას ასწავლიდა ის მომავალ შვილს.")
+        rx_event = st.text_input("რა მოხდა და რა იგრძენი პირველ წამში?", key=f"rx_event_{safe_username}")
+        rx_impulse = st.text_input("პირველი იმპულსური რეაქცია (სიტყვა, გაჩუმება, თავის მართლება):", key=f"rx_impulse_{safe_username}")
+        if st.button("📌 რეაქციის შენახვა (+10 XP)", key=f"save_rx_{safe_username}"):
+            if rx_event.strip() or rx_impulse.strip():
+                entry = f"{today_str} | 🧭 რეაქცია: {rx_event.strip()} | იმპულსი: {rx_impulse.strip()}"
+                st.session_state.mood_logs.append(entry)
+                add_xp_and_stars(xp_gain=10, stars_gain=0)
+                save_user_data()
+                st.success("ჩაინიშნა მენტორის არქივში! თვითდაკვირვება უკვე პრევენციაა.")
+                scroll_to_top()
+                st.rerun()
+            else:
+                st.warning("ჩაწერე თუნდაც ერთი მოკლე ფრაზა.")
 
         st.divider()
 
