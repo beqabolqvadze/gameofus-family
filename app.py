@@ -1315,4 +1315,32 @@ else:
         else:
             st.write("ჯერ სვლები არ გაგიკეთებია.")
 
+        st.divider()
+
+        # სტუდენტის / მომავალი მშობლის ორმხრივი დაკვირვება (კარგი მომენტი + რთული რეაქცია)
+        st.subheader("🧭 ორმხრივი დაკვირვება (სტუდენტი → მომავალი მშობელი)")
+        st.caption("ჩაინიშნე 1 კარგი მომენტიც და 1 წნეხის/კონფლიქტის რეაქციაც — რას ასწავლიდა ორივე მომავალ შვილს.")
+        bright_moment = st.text_input("რა გაგახარა ან გამოგივიდა კარგად?", key=f"rx_bright_{safe_username}")
+        rx_event = st.text_input("რა მოხდა წნეხის/კონფლიქტის დროს და რა იგრძენი პირველ წამში?", key=f"rx_event_{safe_username}")
+        rx_impulse = st.text_input("პირველი რეაქცია (სიტყვა, გაჩუმება, თავის მართლება ან სითბო):", key=f"rx_impulse_{safe_username}")
+        if st.button("📌 დაკვირვების შენახვა (+10 XP)", key=f"save_rx_{safe_username}"):
+            if bright_moment.strip() or rx_event.strip() or rx_impulse.strip():
+                parts = []
+                if bright_moment.strip():
+                    parts.append(f"☀️ კარგი: {bright_moment.strip()}")
+                if rx_event.strip():
+                    parts.append(f"⚡ მომენტი: {rx_event.strip()}")
+                if rx_impulse.strip():
+                    parts.append(f"🧭 რეაქცია: {rx_impulse.strip()}")
+                entry = f"{today_str} | {' | '.join(parts)}"
+                st.session_state.mood_logs.append(entry)
+                st.session_state.chess_history.append(f"{today_str} | 🧭 {' | '.join(parts)}")
+                add_xp_and_stars(xp_gain=10, stars_gain=0)
+                save_user_data()
+                st.success("ჩაინიშნა ჭადრაკის ისტორიასა და მენტორის არქივში!")
+                scroll_to_top()
+                st.rerun()
+            else:
+                st.warning("ჩაწერე თუნდაც ერთი მოკლე ფრაზა.")
+
 apply_pending_scroll_top()
