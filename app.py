@@ -1114,25 +1114,6 @@ else:
 
         st.divider()
 
-        # სტუდენტის / მომავალი მშობლის „რეაქციის შემოწმების“ ბარათი (ინახება მენტორის არქივში)
-        st.subheader("🧭 რეაქციის შემოწმება (სტუდენტი → მომავალი მშობელი)")
-        st.caption("1 წინადადებით ჩაინიშნე წნეხის/კონფლიქტის რეაქცია და რას ასწავლიდა ის მომავალ შვილს.")
-        rx_event = st.text_input("რა მოხდა და რა იგრძენი პირველ წამში?", key=f"rx_event_{safe_username}")
-        rx_impulse = st.text_input("პირველი იმპულსური რეაქცია (სიტყვა, გაჩუმება, თავის მართლება):", key=f"rx_impulse_{safe_username}")
-        if st.button("📌 რეაქციის შენახვა (+10 XP)", key=f"save_rx_{safe_username}"):
-            if rx_event.strip() or rx_impulse.strip():
-                entry = f"{today_str} | 🧭 რეაქცია: {rx_event.strip()} | იმპულსი: {rx_impulse.strip()}"
-                st.session_state.mood_logs.append(entry)
-                add_xp_and_stars(xp_gain=10, stars_gain=0)
-                save_user_data()
-                st.success("ჩაინიშნა მენტორის არქივში! თვითდაკვირვება უკვე პრევენციაა.")
-                scroll_to_top()
-                st.rerun()
-            else:
-                st.warning("ჩაწერე თუნდაც ერთი მოკლე ფრაზა.")
-
-        st.divider()
-
         st.subheader("🎁 მოთხოვნილი ჯილდოები (შესასრულებელი)")
         if not st.session_state.requested_rewards:
             st.write("🎉 მომლოდინე ჯილდოები არ არის.")
