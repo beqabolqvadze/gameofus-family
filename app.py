@@ -2,6 +2,7 @@ import streamlit as st
 import json
 import os
 import copy
+import time
 import base64
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -991,39 +992,18 @@ else:
         if st.session_state.selected_mood_temp:
             st.caption(f"არჩეული განწყობა: **{st.session_state.selected_mood_temp}**")
 
-        mood_note = st.text_input("დაამატე პატარა ჩანაწერი შენს ემოციაზე (არასავალდებულო):", key=f"mood_note_{safe_username}")
+        mood_note_key = f"mood_note_{safe_username}"
+        mood_note = st.text_input("დაამატე პატარა ჩანაწერი შენს ემოციაზე (არასავალდებულო):", key=mood_note_key)
         if st.button("💾 ემოციის შენახვა", key=f"save_mood_{safe_username}"):
             chosen = st.session_state.selected_mood_temp
-            if chosen or mood_note:
-                entry = f"{today_str} | {chosen if chosen else '📝'} {mood_note}"
+            if chosen or mood_note.strip():
+                entry = f"{today_str} | {chosen if chosen else '📝'} {mood_note.strip()}"
                 st.session_state.mood_logs.append(entry)
                 st.session_state.selected_mood_temp = None
+                st.session_state[mood_note_key] = ""
                 save_user_data()
                 st.success("ემოცია ჩაინიშნა და შეინახა თვის არქივში! 🌿")
-
-        st.divider()
-
-        st.subheader(f"📋 დღევანდელი მისიები ({today_str})")
-        current_missions = AgeBasedMissions.get_missions_for_age(st.session_state.age) + st.session_state.custom_missions
-
-        for m in current_missions:
-            is_done = m['id'] in st.session_state.completed_missions
-            st.markdown(f"""
-            <div class="game-card" style="opacity: {'0.65' if is_done else '1'};">
-                <div style="font-size: 1.05rem; font-weight: 700;">{m['title']}</div>
-                <div style="font-size: 0.9rem; color: #64748B; margin-top: 4px;">{m['desc']}</div>
-            </div>
-            """, unsafe_allow_html=True)
-
-            if is_done:
-                st.success("✅ შესრულებულია")
-            else:
-                if st.button("შესრულება (+20 XP | +1 ⭐)", key=f"do_{m['id']}_{safe_username}"):
-                    st.session_state.completed_missions.add(m['id'])
-                    add_xp_and_stars(xp_gain=20, stars_gain=1)
-                    save_user_data()
-                    scroll_to_top()
-                    st.rerun()
+                st.rerun()
 
         st.divider()
 
@@ -1275,6 +1255,16 @@ else:
                 <div style="font-size: 0.95rem; line-height: 1.5;"><strong>პატარა სვლა:</strong> {state_data["action"]}</div>
             </div>
             """, unsafe_allow_html=True)
+
+            st.write("")
+            if st.button("🌊 10-წამიანი ტალღა (პაუზა და სუნთქვა)", key=f"wave_{safe_username}", use_container_width=True):
+                wave_text = st.empty()
+                wave_bar = st.progress(0)
+                for sec in range(1, 11):
+                    wave_text.info(f"🌊 უყურე ტალღას მშვიდად... ისუნთქე ({sec}/10 წამი)")
+                    wave_bar.progress(sec / 10.0)
+                    time.sleep(1)
+                wave_text.success("✨ ტალღამ გადაიარა. შენ დამკვირვებელი ხარ — ახლა უფრო მშვიდად ხარ.")
 
             st.write("")
             if st.button("✅ ამის გაცნობიერება (+10 XP)", key=f"ack_{safe_username}", use_container_width=True):
