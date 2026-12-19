@@ -703,7 +703,8 @@ def get_defaults():
         'selected_mood_temp': None,
         'active_tale': None,
         'nav_section': NAV_SECTIONS[0],
-        'force_scroll_top': False
+        'force_scroll_top': False,
+        'chess_wave_active': False
     }
 
 for k, v in get_defaults().items():
@@ -957,18 +958,6 @@ else:
 
         st.divider()
 
-        st.subheader("🌊 Urge Surfing — იმპულსის ტალღა")
-        if st.button("⏱️ ტალღის გადაგორება (10-წამიანი პაუზა)", key=f"urge_btn_{safe_username}", use_container_width=True):
-            with st.spinner("ტალღა გადადის... ისუნთქე ღრმად... 🌬️"):
-                time.sleep(10)
-            add_xp_and_stars(xp_gain=15, stars_gain=1)
-            save_user_data()
-            st.success("✅ ყოჩაღ! ტალღამ ჩაიარა!")
-            st.balloons()
-            st.rerun()
-
-        st.divider()
-
         st.subheader(f"📋 დღევანდელი მისიები ({today_str})")
         current_missions = AgeBasedMissions.get_missions_for_age(st.session_state.age) + st.session_state.custom_missions
 
@@ -1142,114 +1131,4 @@ else:
             with col_m2:
                 if m['id'].startswith("custom_"):
                     if st.button("🗑️ წაშლა", key=f"del_m_{m['id']}_{safe_username}"):
-                        st.session_state.custom_missions = [cm for cm in st.session_state.custom_missions if cm['id'] != m['id']]
-                        if m['id'] in st.session_state.completed_missions:
-                            st.session_state.completed_missions.remove(m['id'])
-                        save_user_data()
-                        st.success("მისია წაიშალა!")
-                        scroll_to_top()
-                        st.rerun()
-                else:
-                    st.caption("საბაზისო მისია")
-
-        st.write("")
-        new_m_title = st.text_input("მისიის სათაური:", key=f"new_title_{safe_username}")
-        new_m_desc = st.text_input("აღწერა:", key=f"new_desc_{safe_username}")
-        if st.button("➕ მისიის დამატება", key=f"add_btn_{safe_username}"):
-            if new_m_title and new_m_desc:
-                new_id = f"custom_{int(get_now().timestamp())}"
-                st.session_state.custom_missions.append({"title": new_m_title, "desc": new_m_desc, "id": new_id})
-                save_user_data()
-                st.success("მისია დაემატა!")
-                scroll_to_top()
-                st.rerun()
-
-        st.divider()
-
-        if st.button("🔄 დღის გადატვირთვა", key=f"reset_btn_{safe_username}"):
-            st.session_state.completed_missions.clear()
-            save_user_data()
-            st.success("დღიური მისიები განახლდა!")
-            scroll_to_top()
-            st.rerun()
-
-    # ---------------- შინაგანი ჭადრაკი ----------------
-    elif st.session_state.nav_section == "♟️ შინაგანი ჭადრაკი":
-        st.header("♟️ შინაგანი ჭადრაკი — დამკვირვებლის პოზიცია")
-        st.caption("ნათელი დღეები • კრიზისული გამოწვევები • გააზრებული სვლები • სიმშვიდე")
-        st.markdown("> *„თამაში არ მთავრდება გამარჯვებით ან დამარცხებით. თამაში მთავრდება მაშინ, როცა შენ ირჩევ პაუზას, სიმართლეს და შინაგან სიფხიზლეს.“*")
-        st.divider()
-
-        st.subheader("1. 🧭 აირჩიე შენი მიმდინარე სამყარო:")
-
-        col_state1, col_state2 = st.columns(2)
-
-        with col_state1:
-            green_state = st.selectbox(
-                "🌿 ნათელი დღეები",
-                ["---"] + list(CHESS_STATES["green"].keys()),
-                key=f"green_state_{safe_username}"
-            )
-
-        with col_state2:
-            dark_state = st.selectbox(
-                "🌑 რთული დღეები",
-                ["---"] + list(CHESS_STATES["dark"].keys()),
-                key=f"dark_state_{safe_username}"
-            )
-
-        state_choice = None
-        state_data = None
-        if green_state != "---":
-            state_choice = f"🟢 {green_state}"
-            state_data = CHESS_STATES["green"][green_state]
-        elif dark_state != "---":
-            state_choice = f"🌑 {dark_state}"
-            state_data = CHESS_STATES["dark"][dark_state]
-
-        st.divider()
-
-        if state_choice and state_data:
-            st.subheader("🛡️ შენი განმარტება და ფსიქოლოგიური სვლა:")
-
-            box_class = "chess-green" if green_state != "---" else "chess-dark"
-            st.markdown(f'<div class="{box_class}">{state_data["meaning"]}</div>', unsafe_allow_html=True)
-
-            st.markdown(f"""
-            <div class="psych-tool-box">
-                <div style="font-weight: 700; color: #0369A1; margin-bottom: 0.35rem;">🧠 ინსტრუმენტი: {state_data["method"]}</div>
-                <div style="font-size: 0.95rem; line-height: 1.5;"><strong>პატარა სვლა:</strong> {state_data["action"]}</div>
-            </div>
-            """, unsafe_allow_html=True)
-
-            st.write("")
-            if st.button("🌊 10-წამიანი ტალღა (პაუზა და სუნთქვა)", key=f"wave_{safe_username}", use_container_width=True):
-                wave_text = st.empty()
-                wave_bar = st.progress(0)
-                for sec in range(1, 11):
-                    wave_text.info(f"🌊 უყურე ტალღას მშვიდად... ისუნთქე ({sec}/10 წამი)")
-                    wave_bar.progress(sec / 10.0)
-                    time.sleep(1)
-                wave_text.success("✨ ტალღამ გადაიარა. შენ დამკვირვებელი ხარ — ახლა უფრო მშვიდად ხარ.")
-
-            st.write("")
-            if st.button("✅ ამის გაცნობიერება (+10 XP)", key=f"ack_{safe_username}", use_container_width=True):
-                log_text = f"{today_str} | ♟️ {state_choice} ➔ 🛡️ *გაცნობიერებულია* ({state_data['method'].split('—')[0].strip()})"
-                st.session_state.chess_history.append(log_text)
-                add_xp_and_stars(xp_gain=10, stars_gain=1)
-                save_user_data()
-                st.balloons()
-                scroll_to_top()
-                st.rerun()
-        else:
-            st.info("აირჩიე მდგომარეობა ზემოთ, რომ ნახო განმარტება და ფსიქოლოგიური სვლა.")
-
-        st.divider()
-        st.subheader("📜 შინაგანი ბრძოლებისა და ნათელი დღეების ისტორია")
-        if st.session_state.chess_history:
-            for history_item in reversed(st.session_state.chess_history[-6:]):
-                st.markdown(f'<div class="game-card" style="padding: 0.8rem 1.2rem;">{history_item}</div>', unsafe_allow_html=True)
-        else:
-            st.write("ჯერ სვლები არ გაგიკეთებია.")
-
-apply_pending_scroll_top()
+                        st.session_state.custom_missions = [cm for cm in st.session_state.custom_missions if cm['id'] != m['
