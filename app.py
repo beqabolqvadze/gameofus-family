@@ -992,7 +992,11 @@ else:
         if st.session_state.selected_mood_temp:
             st.caption(f"არჩეული განწყობა: **{st.session_state.selected_mood_temp}**")
 
-        mood_note_key = f"mood_note_{safe_username}"
+        reset_idx_key = f"mood_note_idx_{safe_username}"
+        if reset_idx_key not in st.session_state:
+            st.session_state[reset_idx_key] = 0
+
+        mood_note_key = f"mood_note_{safe_username}_{st.session_state[reset_idx_key]}"
         mood_note = st.text_input("დაამატე პატარა ჩანაწერი შენს ემოციაზე (არასავალდებულო):", key=mood_note_key)
         if st.button("💾 ემოციის შენახვა", key=f"save_mood_{safe_username}"):
             chosen = st.session_state.selected_mood_temp
@@ -1000,7 +1004,7 @@ else:
                 entry = f"{today_str} | {chosen if chosen else '📝'} {mood_note.strip()}"
                 st.session_state.mood_logs.append(entry)
                 st.session_state.selected_mood_temp = None
-                st.session_state[mood_note_key] = ""
+                st.session_state[reset_idx_key] += 1
                 save_user_data()
                 st.success("ემოცია ჩაინიშნა და შეინახა თვის არქივში! 🌿")
                 st.rerun()
