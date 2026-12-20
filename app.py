@@ -765,7 +765,7 @@ def load_from_supabase(lookup_username: str):
         if not rows:
             return None
         row = rows[0]
-        payload = row.get("data") if isinstance(row.get("data"), dict) else {}
+        payload = row.get("payload") if isinstance(row.get("payload"), dict) else {}
         merged = dict(payload)
         for col in ("xp", "level", "stars", "energy", "age"):
             if col in row and row[col] is not None:
@@ -786,7 +786,7 @@ def save_to_supabase(lookup_username: str, payload: dict) -> bool:
             "stars": payload["stars"],
             "xp": payload["xp"],
             "level": payload["level"],
-            "data": payload,
+            "payload": payload,
         }
         client.table(SUPABASE_TABLE).upsert(row, on_conflict="username").execute()
         st.session_state["last_db_error"] = None
