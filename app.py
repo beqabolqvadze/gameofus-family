@@ -135,8 +135,10 @@ def inject_custom_css():
         }}
         .hero-stats {{
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-around;
             align-items: center;
+            gap: 10px;
             background: linear-gradient(135deg, #FFFDF2 0%, #FEF08A 100%);
             border: 1px solid #FDE047;
             border-radius: 18px;
@@ -147,6 +149,7 @@ def inject_custom_css():
         .stat-item {{
             display: flex;
             flex-direction: column;
+            min-width: 70px;
         }}
         .stat-val {{
             font-size: 1.4rem;
@@ -742,7 +745,7 @@ def apply_payload_to_session(data: dict):
     for k in defaults_map:
         if k in data and data[k] is not None:
             if k == 'completed_missions':
-                st.session_state[k] = set(data[k])
+                st.session_state[k] = set(data[k]) if isinstance(data[k], (list, set, tuple)) else set()
             else:
                 st.session_state[k] = data[k]
     if not st.session_state.get("rewards") or not isinstance(st.session_state["rewards"], list):
@@ -779,21 +782,32 @@ def load_from_supabase(lookup_username: str):
 def save_to_supabase(lookup_username: str, payload: dict) -> bool:
     client = get_supabase_client()
     if client is None:
+        st.session_state["last_db_error"] = "Supabase client is None (check Secrets)"
         return False
+
+    full_row = {
+        "username": lookup_username,
+        "stars": payload["stars"],
+        "xp": payload["xp"],
+        "level": payload["level"],
+        "payload": payload,
+    }
     try:
-        row = {
-            "username": lookup_username,
-            "stars": payload["stars"],
-            "xp": payload["xp"],
-            "level": payload["level"],
-            "payload": payload,
-        }
-        client.table(SUPABASE_TABLE).upsert(row, on_conflict="username").execute()
+        client.table(SUPABASE_TABLE).upsert(full_row, on_conflict="username").execute()
         st.session_state["last_db_error"] = None
         return True
-    except Exception as e:
-        st.session_state["last_db_error"] = f"Supabase save error: {e}"
-        return False
+    except Exception as e_full:
+        minimal_row = {
+            "username": lookup_username,
+            "payload": payload,
+        }
+        try:
+            client.table(SUPABASE_TABLE).upsert(minimal_row, on_conflict="username").execute()
+            st.session_state["last_db_error"] = None
+            return True
+        except Exception as e_min:
+            st.session_state["last_db_error"] = f"Supabase save error: {e_full} | fallback: {e_min}"
+            return False
 
 def load_user_data():
     if clean_username == "unknown_user":
@@ -821,9 +835,15 @@ def save_user_data():
     if clean_username == "unknown_user":
         return
     payload = build_payload()
-    with open(DB_FILE, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=4)
-    save_to_supabase(clean_username, payload)
+    try:
+        with open(DB_FILE, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=4)
+    except Exception:
+        pass
+
+    ok = save_to_supabase(clean_username, payload)
+    if not ok and st.session_state.get("last_db_error"):
+        st.toast(f"⚠️ {st.session_state['last_db_error']}", icon="⚠️")
 
 if 'current_user' not in st.session_state or st.session_state.current_user != safe_username:
     for k, v in get_defaults().items():
