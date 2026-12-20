@@ -833,14 +833,6 @@ if 'current_user' not in st.session_state or st.session_state.current_user != sa
 else:
     normalize_level_and_xp()
 
-with st.sidebar.expander("🔌 სინქრონიზაცია", expanded=False):
-    if st.session_state.get("last_db_error"):
-        st.warning(f"⚠️ {st.session_state['last_db_error']}")
-    elif get_supabase_client() is not None:
-        st.caption("☁️ Supabase აქტიურია")
-    else:
-        st.caption("💾 ლოკალური JSON რეჟიმი")
-
 today_str = get_now().strftime("%Y-%m-%d")
 
 if clean_username != "unknown_user" and st.session_state.last_active_date != today_str:
