@@ -357,7 +357,7 @@ class AgeBasedMissions:
             ]
 
 # ==========================================
-# 📖 ზღაპრების ბაზა (გრამატიკულად გამართული)
+# 📖 ზღაპრების ბაზა
 # ==========================================
 FAIRY_TALES = {
     "პატარა ბიჭი და ვარსკვლავები": """
@@ -649,7 +649,11 @@ CHESS_STATES = {
 # ==========================================
 st.sidebar.header("👤 პროფილი")
 
-username = st.sidebar.text_input("👤 მომხმარებლის სახელი:", value="ბექა")
+username = st.sidebar.text_input(
+    "👤 მომხმარებლის სახელი:",
+    value="",
+    placeholder="შეიყვანე სახელი..."
+)
 clean_username = username.strip() or "unknown_user"
 safe_username = "".join(c for c in clean_username if c.isalnum() or c in (' ', '_')).rstrip() or "unknown_user"
 DB_FILE = f"user_data_{safe_username}.json"
@@ -790,6 +794,11 @@ def save_to_supabase(lookup_username: str, payload: dict) -> bool:
         return False
 
 def load_user_data():
+    if clean_username == "unknown_user":
+        for k, v in get_defaults().items():
+            st.session_state[k] = v
+        return
+
     remote_data = load_from_supabase(clean_username)
     if remote_data is not None:
         apply_payload_to_session(remote_data)
@@ -807,6 +816,8 @@ def load_user_data():
     normalize_level_and_xp()
 
 def save_user_data():
+    if clean_username == "unknown_user":
+        return
     payload = build_payload()
     with open(DB_FILE, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=4)
@@ -829,7 +840,7 @@ else:
 
 today_str = get_now().strftime("%Y-%m-%d")
 
-if st.session_state.last_active_date != today_str:
+if clean_username != "unknown_user" and st.session_state.last_active_date != today_str:
     summary_entry = f"📅 {st.session_state.last_active_date} | მისიები: {len(st.session_state.completed_missions)} | ⭐ {st.session_state.stars} | ✨ XP: {st.session_state.xp}"
     st.session_state.daily_history.append(summary_entry)
     st.session_state.completed_missions.clear()
@@ -899,6 +910,9 @@ else:
 
     st.title("⭐ GameOfUs: Family Edition")
     st.caption("თამაში ბავშვისთვის • მხარდაჭერა მშობლისთვის • ზრდა ორივესთვის")
+
+    if clean_username == "unknown_user":
+        st.info("👋 გვერდითა პანელში ჩაწერე მომხმარებლის სახელი, რომ შენი პროფილი ჩაიტვირთოს და შეინახოს.")
 
     if st.session_state.get("nav_section") not in NAV_SECTIONS:
         st.session_state.nav_section = NAV_SECTIONS[0]
