@@ -23,7 +23,8 @@ def get_now():
 st.set_page_config(
     page_title="GameOfUs: Family Edition",
     page_icon="⭐",
-    layout="centered"
+    layout="centered",
+    initial_sidebar_state="collapsed",
 )
 
 # ==========================================
@@ -652,7 +653,8 @@ st.sidebar.header("👤 პროფილი")
 username = st.sidebar.text_input(
     "👤 მომხმარებლის სახელი:",
     value="",
-    placeholder="შეიყვანე სახელი..."
+    placeholder="შეიყვანე სახელი...",
+    key="sidebar_username_input",
 )
 clean_username = username.strip() or "unknown_user"
 safe_username = "".join(c for c in clean_username if c.isalnum() or c in (' ', '_')).rstrip() or "unknown_user"
@@ -831,12 +833,13 @@ if 'current_user' not in st.session_state or st.session_state.current_user != sa
 else:
     normalize_level_and_xp()
 
-if st.session_state.get("last_db_error"):
-    st.sidebar.warning(f"⚠️ {st.session_state['last_db_error']}")
-elif get_supabase_client() is not None:
-    st.sidebar.success("☁️ Supabase სინქრონიზაცია აქტიურია")
-else:
-    st.sidebar.caption("💾 ლოკალური JSON რეჟიმი (Supabase secrets არ არის)")
+with st.sidebar.expander("🔌 სინქრონიზაცია", expanded=False):
+    if st.session_state.get("last_db_error"):
+        st.warning(f"⚠️ {st.session_state['last_db_error']}")
+    elif get_supabase_client() is not None:
+        st.caption("☁️ Supabase აქტიურია")
+    else:
+        st.caption("💾 ლოკალური JSON რეჟიმი")
 
 today_str = get_now().strftime("%Y-%m-%d")
 
